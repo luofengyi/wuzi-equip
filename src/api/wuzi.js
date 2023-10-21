@@ -1,0 +1,364 @@
+import { request } from '@/utils/request'
+import { baseUrl, inquireUrl } from "@/config/config"
+
+// 上传文件分析
+export function analysis(data) {
+    return request({
+        url: '/analysis/analysis',
+        method: 'post',
+        data: data,
+        headers: {
+            'Content-Type': 'multipart/form-data'
+        }
+    })
+}
+
+export function upload(data) {
+    return request({
+        url: '/upload/MultiPartupload',
+        method: 'post',
+        data: data,
+        headers: {
+            'Content-Type': 'multipart/form-data'
+        }
+    })
+}
+
+// 获取查询到的文件列表
+export function getResAnalysis(fileCode) {
+    return request({
+        url: '/query/getResAnalysis',
+        method: 'post',
+        data: fileCode,
+        headers: {
+            "Content-Type": "text/plain"
+        }
+    });
+}
+
+// 获取查询到的文件列表
+export function getDhpInfo(fileCode) {
+    return request({
+        url: '/query/getResultbyDHP',
+        method: 'post',
+        data: fileCode,
+        headers: {
+            "Content-Type": "text/plain"
+        }
+    });
+}
+
+// 获取表一数据
+export function getOneFileResult(fileNameList) {
+    return request({
+        url: '/query/getOneFileResult',
+        method: 'post',
+        data: fileNameList,
+        headers: {
+            "Content-Type": "application/json"
+        }
+    });
+}
+
+// 获取表二数据
+export function getOneFileAnalysis(fileNameList) {
+    return request({
+        url: '/query/getOneFileAnalysis',
+        method: 'post',
+        data: fileNameList,
+        headers: {
+            "Content-Type": "application/json"
+        }
+    });
+}
+
+// 获取表一数据
+export function createTable1(fileNameList) {
+    return request({
+        url: '/query/createTable1',
+        method: 'post',
+        data: fileNameList,
+        headers: {
+            "Content-Type": "application/json"
+        }
+    });
+}
+
+// 获取表二数据
+export function createTable2(fileNameList) {
+    return request({
+        url: '/query/createTable2',
+        method: 'post',
+        data: fileNameList,
+        headers: {
+            "Content-Type": "application/json"
+        }
+    });
+}
+
+// 获取标注文件下载路径
+export function getHighlightUrl(fileNameList) {
+    return request({
+        url: '/query/getHighlightUrl',
+        method: 'post',
+        data: fileNameList,
+        headers: {
+            "Content-Type": "application/json"
+        }
+    });
+}
+
+// 获取总表数据
+export function getTotalResult(page) {
+    return request({
+        url: '/query/getTotalResult',
+        method: 'post',
+        data: page,
+        headers: {
+            "Content-Type": "application/json"
+        }
+    });
+}
+
+//根据文件编码获取总表数据
+export function getTotalByFileNum(fileNum) {
+    return request({
+        url: '/query/getTotalByFileNum',
+        method: 'post',
+        data: fileNum,
+        headers: {
+            "Content-Type": "application/json"
+        }
+    });
+}
+
+//根据文件名获取总表数据
+export function getTotalByFileName(fileName) {
+    return request({
+        url: '/query/getTotalByFileName',
+        method: 'post',
+        data: fileName,
+        headers: {
+            "Content-Type": "application/json"
+        }
+    });
+}
+
+// 设备全码查询
+export function inquire(data) {
+    return request({
+        url: inquireUrl + '/inquire',
+        method: 'post',
+        params: data,
+
+    });
+}
+
+// 启动进度条测试模拟程序
+export function excuteTestProcess(data) {
+    return request({
+        url: '/upload/testProcess',
+        method: 'post',
+        params: data,
+    });
+}
+
+// 启动预解析
+export function excutePreProcess(data) {
+    return request({
+        url: '/preAna/MultipreAna',
+        method: 'post',
+        params: data,
+        headers: {
+            'Content-Type': 'multipart/form-data'
+        }
+    });
+}
+
+// 获取上传
+export function queryPreProcess() {
+    return request({
+        url: '/preAna/preProcess',
+        method: 'get',
+    });
+}
+
+// 启动解析
+export function excuteAnaProcess(data) {
+    return request({
+        url: '/Analys/MultiAna',
+        method: 'post',
+        params: data,
+    });
+}
+
+// 获取解析进度
+export function queryAnaProcess() {
+    return request({
+        url: '/Analys/anaProcess',
+        method: 'get',
+    });
+}
+
+// 启动标记
+export function excuteHighlightProcess(data) {
+    return request({
+        url: '/highlight/MultiHighlight',
+        method: 'post',
+        params: data,
+    });
+}
+
+// 获取标记进度
+export function queryHighlightProcess() {
+    return request({
+        url: '/highlight/highlightProcess',
+        method: 'get',
+    });
+}
+
+
+// 获取上传
+export function queryUploadProcess() {
+    return request({
+        url: '/upload/uploadProcess',
+        method: 'get',
+    });
+}
+
+// 管理员录入 上传文件
+export function adminEntryFiles(data) {
+    return request({
+        url: inquireUrl + '/adminupload',
+        method: 'post',
+        data: data,
+        timeout: 0, // 6小时超时
+        headers: {
+            'Content-Type': 'multipart/form-data'
+        }
+    })
+}
+
+// 流程图录入 上传文件
+export function flowChartEntryFiles(data) {
+    return request({
+        url: inquireUrl + '/upload',
+        method: 'post',
+        data: data,
+        timeout: 0, // 6小时超时
+        headers: {
+            'Content-Type': 'multipart/form-data'
+        }
+    })
+}
+
+// 初始化规则系统
+export function initSystem() {
+    return request({
+        url: '/rule/init',
+        method: 'post',
+    });
+}
+
+// 重启规则系统并生效
+export function restartSystem() {
+    return request({
+        url: '/rule/restart',
+        method: 'post',
+    });
+}
+
+// 无参查询所有正则规则
+export function getAllRules(params) {
+    return request({
+        url: '/rule/query',
+        method: 'get',
+        data: params,
+        headers: {
+            "Content-Type": "application/json"
+        }
+    });
+}
+// 筛选查询已有规则
+export function getRules(params) {
+    return request({
+        url: '/rule/query?state=' + params.state + "&length=" + params.length,
+        method: 'get',
+        data: params,
+        headers: {
+            "Content-Type": "application/json"
+        }
+    });
+}
+// 添加新规则
+export function addRule(ruleParams) {
+    return request({
+        url: '/rule/addOneRule',
+        method: 'post',
+        data: ruleParams,
+        headers: {
+            "Content-Type": "application/json"
+        }
+    });
+}
+
+// 更新正则规则
+export function regularConfig(ruleParams) {
+    return request({
+        url: '/rule/updateOneRule',
+        method: 'post',
+        data: ruleParams,
+        headers: {
+            "Content-Type": "application/json"
+        }
+    });
+}
+
+// 删除规则
+export function deleteConfig(ruleParams) {
+    return request({
+        url: '/rule/delete',
+        method: 'post',
+        data: ruleParams,
+        headers: {
+            "Content-Type": "application/json"
+        }
+    });
+}
+
+// 获取日志数据
+export function getLogInfo(page) {
+    return request({
+        url: '/query/getLoginfo',
+        method: 'post',
+        data: page,
+        headers: {
+            "Content-Type": "application/json"
+        }
+    });
+}
+
+
+export function exportDhpExcel(Params) {
+    return request({
+        url: '/query/exportDhpExcel',
+        method: 'post',
+        data: Params,
+        responseType: 'blob',
+        headers: {
+            "Content-Type": "application/json"
+        }
+    });
+}
+
+// 获取升版数据
+export function getAddInfo(page) {
+    return request({
+        url: '/query/getAddinfo',
+        method: 'post',
+        data: page,
+        headers: {
+            "Content-Type": "application/json"
+        }
+    });
+}
