@@ -11,6 +11,7 @@ const name = defaultSettings.title || 'nuclearpowerplant' // page title
 
 const target = {
     'test': 'http://119.91.200.89:8081/',
+    'local': 'http://localhost:8081/',
 }
 
 module.exports = {

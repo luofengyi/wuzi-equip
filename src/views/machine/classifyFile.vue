@@ -380,7 +380,6 @@ export default {
 
       let xhr = new XMLHttpRequest();
       xhr.open("POST", file.postAction);
-      console.log("自定义上传",);
       return await component.uploadXhr(xhr, file, formData);
     },
     // 上传文件夹

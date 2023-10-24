@@ -212,7 +212,7 @@ export default {
       name: "file",
       directory: false, // 是否支持上传文件夹
       uploadAuto: false, // 是否自动上传
-      postAction: "/upload/analysis",
+      postAction: "/equip/analys/entire",
       showDataColumn: [{
         label: "电厂",
         prop: "factory",
