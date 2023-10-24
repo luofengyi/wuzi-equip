@@ -20,9 +20,22 @@
     <!-- 表头 上传文件 -->
     <div class="box">
       <div class="el-upload el-upload--text left-box">
-        <file-upload class="el-upload__input" :multiple="true" :drop="true" :add-index="addIndex" v-model="files"
-          :thread="3" :disabled="uploadDisable" :timeout="600 * 1000" :directory="directory" :postAction="postAction"
-          :custom-action="submitUpload" @input-filter="inputFilter" @input-file="inputFile" ref="upload">
+        <file-upload 
+          class="el-upload__input" 
+          ref="upload"
+          :multiple="true" 
+          :drop="true" 
+          :add-index="addIndex" 
+          v-model="files"
+          :thread="3" 
+          :disabled="uploadDisable" 
+          :timeout="600 * 1000" 
+          :directory="directory" 
+          :postAction="postAction"
+          :custom-action="submitUpload" 
+          @input-filter="inputFilter" 
+          @input-file="inputFile"
+        >
           <div :class="{
             'el-upload-dragger': true,
             '.el-upload-dragger:hover': false,
@@ -148,7 +161,6 @@
 
 <script>
 import FileUpload from "vue-upload-component";
-import { baseUrl } from "@/config/config";
 import {
   getResAnalysis,
   getOneFileAnalysis,
@@ -172,11 +184,7 @@ export default {
       uploadDisable: false,
       directory: false, // 是否支持上传文件夹
       postAction: "/upload/MultiPartupload",
-      headers: {
-        "Content-Type": "multipart/form-data",
-      },
       uploadAuto: false, // 是否自动上传
-      postAction: baseUrl + "/upload/MultiPartupload",
       tableData1: [],
       tableData2: [],
       selection: [], // 选中的文件名数组

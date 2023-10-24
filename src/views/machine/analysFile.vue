@@ -86,7 +86,7 @@
         :cell-style="cellStyle" 
         :header-cell-style="headerStyle"
       >
-        <el-table-column property="response.data.factory" label="电厂" min-width="10%" align="center"></el-table-column>
+        <el-table-column property="response.data.factory" label="电厂" min-width="8%" align="center"></el-table-column>
         <el-table-column :formatter="fileName" label="文件名" min-width="10%"
           :show-overflow-tooltip="true" align="center"></el-table-column>
         <el-table-column :formatter="fileSize" label="文件大小" min-width="10%" align="center">
@@ -94,7 +94,7 @@
             {{ (scope.row.size / 1024 / 1024).toFixed(2) }} MB
           </template>
         </el-table-column>
-        <el-table-column label="上传进度" min-width="12%" align="center">
+        <el-table-column label="上传进度" min-width="10%" align="center">
           <template slot-scope="scope">
             <el-progress color="#5fb878" :text-inside="true" :stroke-width="20"
               :percentage="Number(scope.row.progress)"></el-progress>
@@ -118,10 +118,10 @@
           </template>
         </el-table-column>
 
-        <el-table-column :formatter="codeNum" label="提取编码数" min-width="10%" align="center"></el-table-column>
-        <el-table-column property="response.data.rightNum" label="现有编码数" min-width="10%" align="center"></el-table-column>
-        <el-table-column property="response.data.faultNum" label="失效编码数" min-width="10%" align="center"></el-table-column>
-        <el-table-column :formatter="faultRate" label="失效占比" min-width="10%" align="center"></el-table-column>
+        <el-table-column :formatter="codeNum" label="提取编码数" min-width="8%" align="center"></el-table-column>
+        <el-table-column property="response.data.rightNum" label="现有编码数" min-width="8%" align="center"></el-table-column>
+        <el-table-column property="response.data.faultNum" label="失效编码数" min-width="8%" align="center"></el-table-column>
+        <el-table-column :formatter="faultRate" label="失效占比" min-width="8%" align="center"></el-table-column>
         <el-table-column label="操作" min-width="15%" align="center">
           <template slot-scope="scope">
             <el-button @click.prevent="
@@ -195,12 +195,10 @@
 <script>
 import FileUpload from "vue-upload-component";
 import {
-  getResAnalysis,
   getOneFileAnalysis,
   getOneFileResult,
   createTable1,
   createTable2,
-  getHighlightUrl,
 } from "@/api/wuzi";
 import { sysOptions } from '@/constant/machine';
 export default {
@@ -343,12 +341,11 @@ export default {
     // 自定义文件上传操作
     async submitUpload(file, component) {
       let formData = new FormData();
-      formData.append("file", file.file);
+      formData.append("files", file.file);
       formData.append("fac",this.sysType)
       formData.append("type", 0);
       let xhr = new XMLHttpRequest();
       xhr.open("POST", file.postAction);
-      console.log("自定义上传",);
       return await component.uploadXhr(xhr, file, formData);
     },
     // 上传文件夹
@@ -635,7 +632,6 @@ export default {
   border: 1px solid #cccccc;
   border-radius: 4px;
   background-color: #e5edf8;
-
   .table {
     border-radius: 4px;
   }

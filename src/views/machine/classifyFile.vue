@@ -147,26 +147,27 @@
       <el-form
         ref="form"
         :model="formData" 
+        :rules="rules"
         label-position="right"
       >
-        <el-form-item label="文件上传路径">
+        <el-form-item label="文件上传路径" prop="filePath">
           <el-col :span="15">
             <el-input v-model="formData.filePath" placeholder="请输入文件上传路径"></el-input>
           </el-col>
         </el-form-item>
-        <el-form-item label="是否需要工厂号">
+        <el-form-item label="是否需要工厂号" prop="isFactory">
           <el-radio-group v-model="formData.isFactory">
             <el-radio label="1">需要</el-radio>
             <el-radio label="0">不需要</el-radio>
           </el-radio-group>
         </el-form-item>
-        <el-form-item label="是否需要设备号">
+        <el-form-item label="是否需要设备号" prop="isEquipmentCode">
           <el-radio-group v-model="formData.isEquipmentCode">
             <el-radio label="1">需要</el-radio>
             <el-radio label="0">不需要</el-radio>
           </el-radio-group>
         </el-form-item>
-        <el-form-item label="其他关键词">
+        <el-form-item label="其他关键词" prop="otherWord">
           <el-col :span="15">
             <el-input v-model="formData.otherWord" placeholder="请输入文件上传路径"></el-input>
           </el-col>
@@ -232,7 +233,6 @@ export default {
       name: "file",
       directory: false, // 是否支持上传文件夹
       uploadAuto: false, // 是否自动上传
-      // postAction: "/upload/analysis",
       postAction: "/equip/classify/classify",
       currentRow: null,//用以单个解析时存参
       showDataColumn: [{
@@ -287,6 +287,18 @@ export default {
         isFactory: '1',
         isEquipmentCode: '1',
         otherWord: '1',
+      },
+      rules:{
+        filePath:[
+          { required: true, message:'请输入文件上传路径', trigger:'blur'},
+        ],
+        isFactory:[
+          { required: true, message:'请选择', trigger:'blur'},
+        ],
+        isEquipmentCode:[
+          { required: true, message:'请选择', trigger:'blur'},
+        ],
+        // otherWord:[],
       },
       tableData1: [],
       tableData2: [],
@@ -406,19 +418,23 @@ export default {
     },
     // 解析所有选取参数后进一步确认解析
     confirmAnalys() {
-      if (!this.currentRow) {
-        this.$refs.upload.active = true;
-        this.selectInfoVisible = false;  
-      } else {
-        this.$refs.upload.update(this.currentRow, {
-          active: true,
-          error: '',
-          progress: '0.00',
-          success: false,
-        });
-        this.currentRow = null; // 当前单个解析文件行复原至无
-        this.selectInfoVisible = false;      
-      }   
+      this.$refs['form'].validate((valid)=>{
+        if (valid) {
+          if (!this.currentRow) {
+            this.$refs.upload.active = true;
+            this.selectInfoVisible = false;  
+          } else {
+            this.$refs.upload.update(this.currentRow, {
+              active: true,
+              error: '',
+              progress: '0.00',
+              success: false,
+            });
+            this.currentRow = null; // 当前单个解析文件行复原至无
+            this.selectInfoVisible = false;      
+          } 
+        }
+      });   
     },
     // 处理单个文件解析(解析、取消)
     handleSingleAnalys(type, row){
