@@ -1,5 +1,5 @@
 module.exports = {
-    title: 'Vue Element Admin',
+    title: '物资和设备编码系统',
 
     /**
      * @type {boolean} true | false

@@ -6,7 +6,7 @@ function resolve(dir) {
     return path.join(__dirname, dir)
 }
 
-const name = defaultSettings.title || 'nuclearpowerplant' // page title
+const name = defaultSettings.title || 'page-title' // page title
 
 
 const target = {
