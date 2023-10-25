@@ -35,8 +35,8 @@
             :value="item.value"
           ></el-option>
         </el-select>
-        <label class="el-button el-button--default" :for="name">
-          <span :for="name">选择文件</span>
+        <label class="el-button el-button--default" for="file">
+          <span for="file">选择文件</span>
         </label>
         <el-button @click="onAddFolder">选择文件夹</el-button>
         <el-button :disabled="files.length == 0" @click.prevent="$refs.upload.active = true">解析所有</el-button>
@@ -118,7 +118,7 @@
               v-show="scope.row.response.status === 10000" 
               type="success" 
               size="mini"
-              @click="openInfoTable(scope.row.response.data)"
+              @click="openInfoTable(scope.row.response.data.fileInfoId)"
             >查看</el-button>
           </template>
         </el-table-column>
@@ -172,7 +172,6 @@ export default {
   data() {
     return {
       files: [], //文件列表
-      name: "file",
       directory: false, // 是否支持上传文件夹
       postAction: "/equip/analys/entire",
       showDataColumn: [{
