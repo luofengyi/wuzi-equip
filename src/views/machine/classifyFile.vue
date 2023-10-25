@@ -54,7 +54,7 @@
     </div>
 
     <!-- 上传详细情况 -->
-    <p class="panel">
+    <p class="result-panel">
       <span style="margin-right:20px;margin-left:18px;font-size: 15px;">
         列表个数：{{ files.length }}
       </span>
@@ -677,15 +677,6 @@ export default {
     font-size: 14px;
   }
 }
-
-.panel {
-  margin: 10px 0;
-  padding: 10px;
-  border: 1px solid #cccccc;
-  border-radius: 4px;
-  background-color: #e5edf8;
-}
-
 .table-container {
   height: 80%;
   padding: 10px;
@@ -706,11 +697,4 @@ export default {
     }
   }
 }
-
-.footer {
-  position: fixed;
-  right: 30px;
-  bottom: 20px;
-}
-
 </style>

@@ -70,11 +70,6 @@
         </el-form-item>
       </el-form>
     </div>
-    <!-- <p class="panel">
-        <span style="margin-right:20px;margin-left:18px;font-size: 15px;">
-          规则查询
-        </span>
-    </p> -->
     <div class="box">
       <el-form :inline="true" class="demo-form-inline">
         <el-form-item label="规则状态：">

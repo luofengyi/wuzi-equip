@@ -62,7 +62,7 @@
     </div>
 
     <!-- 上传详细情况 -->
-    <p class="panel">
+    <p class="result-panel">
       <span style="margin-right:20px;margin-left:18px;font-size: 15px;">
         列表个数：{{ files.length }}
       </span>
@@ -83,7 +83,7 @@
         max-height="580"
         empty-text="暂无数据上传" 
       >
-        <el-table-column property="response.data.factory" label="电厂" min-width="8%" align="center"></el-table-column>
+        <el-table-column property="factory" label="电厂" min-width="8%" align="center"></el-table-column>
         <el-table-column :formatter="fileName" label="文件名" min-width="10%"
           :show-overflow-tooltip="true" align="center"></el-table-column>
         <el-table-column :formatter="fileSize" label="文件大小" min-width="10%" align="center">
@@ -116,8 +116,8 @@
         </el-table-column>
 
         <el-table-column :formatter="codeNum" label="提取编码数" min-width="8%" align="center"></el-table-column>
-        <el-table-column property="response.data.rightNum" label="现有编码数" min-width="8%" align="center"></el-table-column>
-        <el-table-column property="response.data.faultNum" label="失效编码数" min-width="8%" align="center"></el-table-column>
+        <el-table-column property="rightNum" label="现有编码数" min-width="8%" align="center"></el-table-column>
+        <el-table-column property="faultNum" label="失效编码数" min-width="8%" align="center"></el-table-column>
         <el-table-column :formatter="faultRate" label="失效占比" min-width="8%" align="center"></el-table-column>
         <el-table-column label="操作" min-width="15%" align="center">
           <template slot-scope="scope">
@@ -153,33 +153,32 @@
         </el-table-column>
       </el-table>
     </div>
-    <!-- 查看选中文件中的物资编码识别及信息表（表一） -->
-    <el-dialog title="物资编码识别及信息表" class="dialog" :visible.sync="dialog1Visible" width="64%">
+    <!-- 查看选中文件中的设备编码识别及信息表（表一） -->
+    <el-dialog title="设备编码识别及信息表" class="dialog" :visible.sync="dialog1Visible" width="64%">
       <hr />
       <el-table id="table1" :data="tableData1" style="width: 100%">
         <el-table-column property="fac" label="电厂" min-width="10%"></el-table-column>
-        <el-table-column property="file_name" label="文件名" min-width="20%"></el-table-column>
-        <el-table-column property="file_size" label="文件大小" min-width="10%"></el-table-column>
-        <el-table-column property="code" label="物资编码" min-width="10%"></el-table-column>
+        <el-table-column :formatter="fileName" property="fileName" label="文件名" min-width="20%"></el-table-column>
+        <el-table-column :formatter="fileSize" property="fileSize" label="文件大小" min-width="10%"></el-table-column>
+        <el-table-column property="code" label="设备编码" min-width="10%"></el-table-column>
         <el-table-column property="state" label="识别状态分类" min-width="12%"></el-table-column>
       </el-table>
-      <hr style="color:#cccccc" />
       <div slot="footer" class="dialog-footer">
         <el-button @click="dialog1Visible = false"> 取 消 </el-button>
         <el-button type="success" @click="downloadTable1()"> 下 载 </el-button>
       </div>
     </el-dialog>
 
-    <!-- 查看选中文件中的物资编码识别结果统计表（表二） -->
-    <el-dialog title="物资编码识别结果统计表" class="dialog" :visible.sync="dialog2Visible" width="64%">
+    <!-- 查看选中文件中的设备编码识别结果统计表（表二） -->
+    <el-dialog title="设备编码识别结果统计表" class="dialog" :visible.sync="dialog2Visible" width="64%">
       <el-table id="table2" :data="tableData2" style="width: 100%">
         <el-table-column property="fac" label="电厂" min-width="10%"></el-table-column>
-        <el-table-column property="file_name" label="文件名" min-width="10%"></el-table-column>
-        <el-table-column property="file_size" label="文件大小" min-width="10%"></el-table-column>
+        <el-table-column :formatter="fileName" property="fileName" label="文件名" min-width="10%"></el-table-column>
+        <el-table-column :formatter="fileSize" property="fileSize" label="文件大小" min-width="10%"></el-table-column>
         <el-table-column :formatter="codeNum" label="提取编码数" min-width="10%"></el-table-column>
-        <el-table-column property="right_num" label="现有编码数" min-width="10%"></el-table-column>
-        <el-table-column property="fault_num" label="失效编码数" min-width="10%"></el-table-column>
-        <el-table-column property="fault_per" label="失效占比" min-width="10%"></el-table-column>
+        <el-table-column property="rightNum" label="现有编码数" min-width="10%"></el-table-column>
+        <el-table-column property="faultNum" label="失效编码数" min-width="10%"></el-table-column>
+        <el-table-column property="faultRate" label="失效占比" min-width="10%"></el-table-column>
       </el-table>
       <div slot="footer" class="dialog-footer">
         <el-button @click="dialog2Visible = false">取 消</el-button>
@@ -363,7 +362,7 @@ export default {
         input.webkitdirectory = false;
       };
     },
-    // 打开物资编码识别及信息表
+    // 打开设备编码识别及信息表
     async openInfoTable(filename) {
       // 拼接文件名数组
       let fileNameList = [];
@@ -402,7 +401,7 @@ export default {
         this.$message.error("请选择文件");
       }
     },
-    // 下载物资编码识别及信息表
+    // 下载设备编码识别及信息表
     async downloadTable1() {
       // 判断是否选中文件
       if (this.selection.length) {
@@ -421,7 +420,7 @@ export default {
         this.$message.error("请选择文件");
       }
     },
-    // 打开物资编码识别结果表
+    // 打开设备编码识别结果表
     async openResultTable() {
       // 拼接文件名数组
       let fileNameList = this.files.map((item) => {
@@ -456,7 +455,7 @@ export default {
         this.$message.error("请选择文件");
       }
     },
-    // 下载物资编码识别结果表
+    // 下载设备编码识别结果表
     async downloadTable2() {
       // 拼接文件名数组
       let fileNameList = this.files.map((item) => {
@@ -465,7 +464,7 @@ export default {
       // 判断是否选中文件
       if (fileNameList && fileNameList.length) {
         try {
-          // 获取物资编码识别结果表的数据
+          // 获取设备编码识别结果表的数据
           const data = await createTable2(fileNameList);
 
           if (data.status === 10000) {
@@ -605,14 +604,6 @@ export default {
   }
 }
 
-.panel {
-  margin: 10px 0;
-  padding: 10px;
-  border: 1px solid #cccccc;
-  border-radius: 4px;
-  background-color: #e5edf8;
-}
-
 .table-container {
   height: 80%;
   padding: 10px;
@@ -622,15 +613,5 @@ export default {
   .table {
     border-radius: 4px;
   }
-}
-
-
-.el-form-item {
-  margin: 20px 20px 0 0;
-}
-.footer {
-  position: fixed;
-  right: 30px;
-  bottom: 20px;
 }
 </style>
