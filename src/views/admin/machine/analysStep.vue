@@ -164,7 +164,7 @@ import {
   excuteAnaProcess,
   excutePreProcess,
   excuteHighlightProcess,
-} from "@/api/wuzi";
+} from "@/api/machine";
 export default {
   components: { FileUpload,},
   data() {

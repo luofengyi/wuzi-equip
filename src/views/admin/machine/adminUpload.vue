@@ -172,7 +172,7 @@ import {
   createTable1,
   createTable2,
   getHighlightUrl,
-} from "@/api/wuzi";
+} from "@/api/machine";
 import { sysOptions } from '@/constant/machine';
 export default {
   components: {

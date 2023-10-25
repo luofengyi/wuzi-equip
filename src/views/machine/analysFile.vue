@@ -165,7 +165,7 @@ import {
   getOneFileResult,
   createTable1,
   createTable2,
-} from "@/api/wuzi";
+} from "@/api/machine";
 import { sysOptions } from '@/constant/machine';
 export default {
   components: { FileUpload, },

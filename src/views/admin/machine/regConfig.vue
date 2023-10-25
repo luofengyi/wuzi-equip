@@ -165,7 +165,7 @@ import {
   restartSystem,
   regularConfig,
   deleteConfig,
-} from "@/api/wuzi";
+} from "@/api/machine";
 
 export default {
   data() {

@@ -195,13 +195,11 @@
 <script>
 import FileUpload from "vue-upload-component";
 import {
-  getResAnalysis,
   getOneFileAnalysis,
   getOneFileResult,
   createTable1,
   createTable2,
-  getHighlightUrl,
-} from "@/api/wuzi";
+} from "@/api/machine";
 export default {
   components: { FileUpload, },
   data() {

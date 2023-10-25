@@ -41,7 +41,7 @@
 </template>
 
 <script>
-import { getLogInfo } from "@/api/wuzi";
+import { getLogInfo } from "@/api/machine";
 export default {
   data() {
     return {

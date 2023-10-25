@@ -65,7 +65,7 @@ import {
   getTotalResult,
   getTotalByFileNum,
   getTotalByFileName,
-} from "@/api/wuzi";
+} from "@/api/machine";
 
 export default {
   data() {
