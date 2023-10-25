@@ -1,7 +1,7 @@
 // 电厂类型
 export const sysOptions = [{
     label: '秦一厂',
-    value: 'Q1',
+    value: ' Q1',
 }, {
     label: '秦二厂',
     value: 'Q2',

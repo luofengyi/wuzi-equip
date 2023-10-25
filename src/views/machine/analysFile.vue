@@ -2,19 +2,20 @@
   <div>
     <!-- 表头 上传文件 -->
     <div class="box">
-      <div class="el-upload el-upload--text left-box">
+      <div tabindex="0" class="el-upload el-upload--text left-box" style="height: 30px">
         <file-upload
           class="el-upload__input" 
           ref="upload"
           :multiple="true" 
           :drop="true" 
-          :add-index="false" 
+          :add-index="addIndex" 
           v-model="files"
           :thread="3" 
           :timeout="600 * 1000" 
           :directory="directory" 
           :postAction="postAction" 
           :custom-action="submitUpload"
+          @input-file="inputFile"
         >
           <div :class="{
             'el-upload-dragger': true,
@@ -38,11 +39,25 @@
         <label class="el-button el-button--default" :for="name">
           <span :for="name">选择文件</span>
         </label>
-        <el-button @click="onAddFolder">选择文件夹</el-button>
-        <el-button :disabled="files.length == 0" @click.prevent="$refs.upload.active = true">解析所有</el-button>
-        <el-button :disabled="files.length == 0" @click.prevent="$refs.upload.active = false">取消所有</el-button>
-        <el-button :disabled="files.length == 0" @click.prevent="removeSuccessFile()">移除成功文件</el-button>
-        <el-button :disabled="files.length == 0" @click.prevent="$refs.upload.clear()">移除所有</el-button>
+        <label class="el-button el-button--default" @click="onAddFolder">
+          <span>选择文件夹</span>
+        </label>
+        <label v-if="failFileNum === 0" class="el-button el-button--default" type="primary" round :disabled="files.length == 0"
+          @click.prevent="$refs.upload.active = true">
+          <span>解析所有</span>
+        </label>
+        <label class="el-button el-button--default" type="warning" round :disabled="files.length == 0"
+          @click.prevent="$refs.upload.active = false">
+          <span>取消所有</span>
+        </label>
+        <label class="el-button el-button--default" type="success" round :disabled="files.length == 0"
+          @click.prevent="removeSuccessFile()">
+          <span>移除成功文件</span>
+        </label>
+        <label class="el-button el-button--default" type="danger" round :disabled="files.length == 0"
+          @click.prevent="$refs.upload.clear()">
+          <span>移除所有</span>
+        </label>
       </div>
     </div>
 
@@ -68,8 +83,9 @@
         max-height="580"
         empty-text="暂无数据上传" 
       >
-        <el-table-column prop="factory" label="电厂" min-width="8%" align="center"></el-table-column>
-        <el-table-column :formatter="fileName" label="文件名" min-width="10%" :show-overflow-tooltip="true" align="center"></el-table-column>
+        <el-table-column property="factory" label="电厂" min-width="8%" align="center"></el-table-column>
+        <el-table-column :formatter="fileName" label="文件名" min-width="10%"
+          :show-overflow-tooltip="true" align="center"></el-table-column>
         <el-table-column :formatter="fileSize" label="文件大小" min-width="10%" align="center">
           <template slot-scope="scope">
             {{ (scope.row.size / 1024 / 1024).toFixed(2) }} MB
@@ -77,61 +93,75 @@
         </el-table-column>
         <el-table-column label="上传进度" min-width="10%" align="center">
           <template slot-scope="scope">
-            <el-progress color="#5fb878" :text-inside="true" :stroke-width="20" :percentage="Number(scope.row.progress)"></el-progress>
+            <el-progress color="#5fb878" :text-inside="true" :stroke-width="20"
+              :percentage="Number(scope.row.progress)"></el-progress>
           </template>
         </el-table-column>
+
         <el-table-column label="当前状态" min-width="10%" align="center">
           <template slot-scope="scope">
             <span v-if="scope.row.response.status == 10000">解析成功</span>
-            <span v-else-if="scope.row.response.status == 400 || scope.row.response.status == 10001">解析失败</span>
+            <span v-else-if="scope.row.response.status == 400 || scope.row.response.status == 10001">
+              解析失败
+            </span>
             <span v-else-if="scope.row.progress == '100.00'">解析中...</span>
             <span v-else-if="scope.row.success">解析中...</span>
-            <span v-else-if="$refs.upload.active === true && scope.row.progress == '0.00'">准备解析</span>
+            <span v-else-if="$refs.upload.active === true && scope.row.progress == '0.00'
+              ">
+              准备解析
+            </span>
             <span v-else-if="scope.row.active">解析中...</span>
             <span v-else>未解析</span>
           </template>
         </el-table-column>
+
         <el-table-column :formatter="codeNum" label="提取编码数" min-width="8%" align="center"></el-table-column>
-        <el-table-column prop="rightNum" label="现有编码数" min-width="8%" align="center"></el-table-column>
-        <el-table-column prop="faultNum" label="失效编码数" min-width="8%" align="center"></el-table-column>
+        <el-table-column property="rightNum" label="现有编码数" min-width="8%" align="center"></el-table-column>
+        <el-table-column property="faultNum" label="失效编码数" min-width="8%" align="center"></el-table-column>
         <el-table-column :formatter="faultRate" label="失效占比" min-width="8%" align="center"></el-table-column>
         <el-table-column label="操作" min-width="15%" align="center">
           <template slot-scope="scope">
-            <el-button 
-              v-if="scope.row.active" 
-              type="warning" 
-              size="mini" 
-              @click.prevent="handleSingleAnalys('cancel',scope.row)"
-            >取消</el-button>
-            <el-button  
-              v-else 
-              v-show="scope.row.response.success != true" 
-              type="primary" 
-              size="mini" 
-              @click.prevent="handleSingleAnalys('analys',scope.row)"
-            >解析</el-button>
+            <el-button @click.prevent="
+              scope.row.active
+                ? $refs.upload.update(scope.row, { error: 'cancel' })
+                : false
+              " type="warning" size="mini" v-if="scope.row.active">
+              取消
+            </el-button>
+            <el-button @click.prevent="
+              $refs.upload.update(scope.row, {
+                active: true,
+                error: '',
+                progress: '0.00',
+                success: false,
+              })
+              " type="primary" size="mini" v-else v-show="scope.row.response.success != true">
+              解析
+            </el-button>
+
             <el-button size="mini" v-show="scope.row.response.wordPath">
               <a :href="scope.row.response.wordPath" target="_blank"> 下载 </a>
             </el-button>
-            <el-button type="danger" size="mini" @click.prevent="$refs.upload.remove(scope.row)">移除</el-button>
-            <el-button 
-              v-show="scope.row.response.status === 10000" 
-              type="success" 
-              size="mini"
-              @click="openInfoTable(scope.row.response.data)"
-            >查看</el-button>
+            <el-button @click.prevent="$refs.upload.remove(scope.row)" type="danger" size="mini">
+              移除
+            </el-button>
+            <el-button @click="openInfoTable(scope.row.response.data.fileName)" type="success" size="mini"
+              v-show="scope.row.response.status === 10000">
+              查看
+            </el-button>
           </template>
         </el-table-column>
       </el-table>
     </div>
     <!-- 查看选中文件中的设备编码识别及信息表（表一） -->
     <el-dialog title="设备编码识别及信息表" class="dialog" :visible.sync="dialog1Visible" width="64%">
-      <el-table :data="tableData1" style="width: 100%">
-        <el-table-column prop="fac" label="电厂" min-width="10%"></el-table-column>
-        <el-table-column :formatter="fileName" prop="fileName" label="文件名" min-width="20%"></el-table-column>
-        <el-table-column :formatter="fileSize" prop="fileSize" label="文件大小" min-width="10%"></el-table-column>
-        <el-table-column prop="code" label="设备编码" min-width="10%"></el-table-column>
-        <el-table-column prop="state" label="识别状态分类" min-width="12%"></el-table-column>
+      <hr />
+      <el-table id="table1" :data="tableData1" style="width: 100%">
+        <el-table-column property="fac" label="电厂" min-width="10%"></el-table-column>
+        <el-table-column :formatter="fileName" property="fileName" label="文件名" min-width="20%"></el-table-column>
+        <el-table-column :formatter="fileSize" property="fileSize" label="文件大小" min-width="10%"></el-table-column>
+        <el-table-column property="code" label="设备编码" min-width="10%"></el-table-column>
+        <el-table-column property="state" label="识别状态分类" min-width="12%"></el-table-column>
       </el-table>
       <div slot="footer" class="dialog-footer">
         <el-button @click="dialog1Visible = false"> 取 消 </el-button>
@@ -141,14 +171,14 @@
 
     <!-- 查看选中文件中的设备编码识别结果统计表（表二） -->
     <el-dialog title="设备编码识别结果统计表" class="dialog" :visible.sync="dialog2Visible" width="64%">
-      <el-table :data="tableData2" style="width: 100%">
-        <el-table-column prop="fac" label="电厂" min-width="10%"></el-table-column>
-        <el-table-column :formatter="fileName" prop="fileName" label="文件名" min-width="10%"></el-table-column>
-        <el-table-column :formatter="fileSize" prop="fileSize" label="文件大小" min-width="10%"></el-table-column>
+      <el-table id="table2" :data="tableData2" style="width: 100%">
+        <el-table-column property="fac" label="电厂" min-width="10%"></el-table-column>
+        <el-table-column :formatter="fileName" property="fileName" label="文件名" min-width="10%"></el-table-column>
+        <el-table-column :formatter="fileSize" property="fileSize" label="文件大小" min-width="10%"></el-table-column>
         <el-table-column :formatter="codeNum" label="提取编码数" min-width="10%"></el-table-column>
-        <el-table-column prop="rightNum" label="现有编码数" min-width="10%"></el-table-column>
-        <el-table-column prop="faultNum" label="失效编码数" min-width="10%"></el-table-column>
-        <el-table-column prop="faultRate" label="失效占比" min-width="10%"></el-table-column>
+        <el-table-column property="rightNum" label="现有编码数" min-width="10%"></el-table-column>
+        <el-table-column property="faultNum" label="失效编码数" min-width="10%"></el-table-column>
+        <el-table-column property="faultRate" label="失效占比" min-width="10%"></el-table-column>
       </el-table>
       <div slot="footer" class="dialog-footer">
         <el-button @click="dialog2Visible = false">取 消</el-button>
@@ -172,8 +202,10 @@ export default {
   data() {
     return {
       files: [], //文件列表
+      addIndex: false,
       name: "file",
       directory: false, // 是否支持上传文件夹
+      uploadAuto: false, // 是否自动上传
       postAction: "/equip/analys/entire",
       showDataColumn: [{
         label: "电厂",
@@ -222,11 +254,11 @@ export default {
         width: "",
       },
       ],
-      sysType:'Q1',
+      sysType:'',
       sysTypeOptions:sysOptions,
       tableData1: [],
       tableData2: [],
-      selection: [], // 选中的文件的id数组
+      selection: [], // 选中的文件名数组
       dialog1Visible: false,
       dialog2Visible: false,
     };
@@ -253,18 +285,55 @@ export default {
       return num;
     },
   },
-  mounted() {
-    this.$watch(
-      ()=>this.$refs['upload'].uploaded,
-      (newVal,oldVal)=>{
-        // 所有文件解析完成后，打开设备编码识别结果表
-        if (newVal) {
-          this.openResultTable();
+  methods: {
+    // 添加、更新、移除文件触发事件
+    inputFile(newFile, oldFile) {
+      //更新
+      if (newFile && oldFile) {
+        // update
+        console.log("update");
+
+        if (newFile.active && !oldFile.active) {
+          // beforeSend
+          console.log("beforeSend");
+        }
+        if (newFile.progress !== oldFile.progress) {
+          // progress
+          console.log("progress");
+        }
+        if (newFile.error && !oldFile.error) {
+          // error
+          console.log("error");
+        }
+        if (newFile.success && !oldFile.success) {
+          // success
+          console.log("success");
+          if (this.successFileNum === this.files.length) {
+            this.openResultTable();
+          }
         }
       }
-    );
-  },
-  methods: {
+      //删除
+      if (!newFile && oldFile) {
+        // remove
+        if (oldFile.success && oldFile.response.id) {
+          // $.ajax({
+          //   type: 'DELETE',
+          //   url: '/upload/delete?id=' + oldFile.response.id,
+          // })
+        }
+      }
+
+      //自动上传
+      if (
+        Boolean(newFile) !== Boolean(oldFile) ||
+        oldFile.error !== newFile.error
+      ) {
+        if (this.uploadAuto && !this.$refs.upload.active) {
+          this.$refs.upload.active = true;
+        }
+      }
+    },
     // 自定义文件上传操作
     async submitUpload(file, component) {
       let formData = new FormData();
@@ -293,37 +362,24 @@ export default {
         input.webkitdirectory = false;
       };
     },
-    // 处理单个文件解析(解析、取消)
-    handleSingleAnalys(type, row){
-      if (type==="analys") {
-        this.$refs.upload.update(row, {
-          active: true,
-          error: '',
-          progress: '0.00',
-          success: false,
-        });   
-      } else if(type==="cancel"){
-        this.$refs.upload.update(row, { error: 'cancel' });
-      }
-    },
-    // 打开单个文件对应的设备编码识别及信息表
-    async openInfoTable(fileId) {
+    // 打开设备编码识别及信息表
+    async openInfoTable(filename) {
       // 拼接文件名数组
-      let fileIdList = [];
+      let fileNameList = [];
       // 查看单个文件
-      if (fileId) {
-        fileIdList = [fileId];
+      if (filename) {
+        fileNameList = [filename];
       } else {
-        fileIdList = this.files.map((item) => {
-          return item.response.data.fileInfoId;
+        fileNameList = this.files.map((item) => {
+          return item.response.data.fileName;
         });
       }
-      this.selection = fileIdList;
+      this.selection = fileNameList;
       // 判断是否选中文件
-      if (fileIdList.length) {
+      if (fileNameList.length) {
         try {
           // 获取表一的数据
-          const data = await getOneFileResult(fileIdList);
+          const data = await getOneFileResult(fileNameList);
           if (data.status === 10000) {
             // 数组合并
             let list = [];
@@ -366,17 +422,15 @@ export default {
     },
     // 打开设备编码识别结果表
     async openResultTable() {
-      // 已成功上传文件的id数组
-      let uploadedIdList = this.files.map((item) => {
-        if (item.response.status === 10000) {
-          return item.response.data.fileInfoId;
-        }
+      // 拼接文件名数组
+      let fileNameList = this.files.map((item) => {
+        return item.response.data.fileName;
       });
       // 判断是否选中文件
-      if (uploadedIdList && uploadedIdList.length) {
+      if (fileNameList && fileNameList.length) {
         try {
           // 获取表2的数据
-          const data = await getOneFileAnalysis(uploadedIdList);
+          const data = await getOneFileAnalysis(fileNameList);
           if (data.status === 10000) {
             let list = data.data;
             // 计算疑似比率并插入
@@ -388,6 +442,7 @@ export default {
               return item;
             });
             this.tableData2 = list;
+
             // 显示表二对话框
             this.dialog2Visible = true;
           } else {
@@ -403,14 +458,15 @@ export default {
     // 下载设备编码识别结果表
     async downloadTable2() {
       // 拼接文件名数组
-      let uploadedIdList = this.files.map((item) => {
-        return item.response.data.fileInfoId;
+      let fileNameList = this.files.map((item) => {
+        return item.response.data.fileName;
       });
       // 判断是否选中文件
-      if (uploadedIdList && uploadedIdList.length) {
+      if (fileNameList && fileNameList.length) {
         try {
           // 获取设备编码识别结果表的数据
-          const data = await createTable2(uploadedIdList);
+          const data = await createTable2(fileNameList);
+
           if (data.status === 10000) {
             window.open(data.msg);
           } else {
@@ -422,6 +478,19 @@ export default {
       } else {
         this.$message.error("请选择文件");
       }
+    },
+    // 重新上传失败文件
+    reloadFailFile() {
+      this.files.map((item) => {
+        if (!item.response.status === 10000) {
+          this.$refs.upload.update(item, {
+            active: true,
+            error: "",
+            progress: "0.00",
+            success: false,
+          });
+        }
+      });
     },
     // 移除解析成功的文件
     removeSuccessFile() {
@@ -465,6 +534,12 @@ export default {
       }
       return totalNum ? totalNum : "";
     },
+    highlightUrl(row) {
+      if (row.response.status === 10000) {
+        window.open(row.response.data.highlightUrl);
+      }
+
+    },
     // 计算失效占比
     faultRate(row, column) {
       let totalNum = 0;
@@ -478,6 +553,14 @@ export default {
         let rate =
           ((row.response.data.faultNum / totalNum) * 100).toFixed(2) + "%";
         return rate;
+      } else {
+        return "";
+      }
+    },
+    // spv格式化
+    spvFormatter(row, column) {
+      if (row.response.status === 10000) {
+        return row.response.data.spv;
       } else {
         return "";
       }
