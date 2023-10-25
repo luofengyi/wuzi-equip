@@ -3,17 +3,17 @@
     <!-- 搜索框和按钮 -->
     <div class="box">
       <el-form :inline="true" :model="search">
-        <el-form-item label="物资编码：" style="margin-right:0px">
-          <el-input v-model="search.code" placeholder="输入物资编码"></el-input>
+        <el-form-item label="设备编码：" style="margin-right:0px">
+          <el-input v-model="search.code" placeholder="输入设备编码"></el-input>
         </el-form-item>
         <el-form-item>
           <el-button type="primary" @click="getData">查询</el-button>
         </el-form-item>
-        <el-form-item label="选中物资编码识别及信息表">
+        <el-form-item label="选中设备编码识别及信息表">
           <el-button type="primary" @click="getData1('view')"> 查看 </el-button>
           <el-button type="success" @click="downloadTable1()"> 下载 </el-button>
         </el-form-item>
-        <el-form-item label="选中物资编码识别结果统计表">
+        <el-form-item label="选中设备编码识别结果统计表">
           <el-button type="primary" @click="getData2('view')"> 查看 </el-button>
           <el-button type="success" @click="downloadTable2()"> 下载 </el-button>
         </el-form-item>
@@ -37,7 +37,7 @@
       >
         <el-table-column type="selection" min-width="5%"> </el-table-column>
         <el-table-column
-          v-for="(column,index) in tableColumns"
+          v-for="(column,index) in filesTableColumns"
           :index="index"
           :key="index"
           :label="column.label"
@@ -61,67 +61,45 @@
       </div>
     </div>
 
-    <!-- 查看选中文件中的物资编码识别及信息表（表一） -->
+    <!-- 查看选中文件中的设备编码识别及信息表（表一） -->
     <el-dialog
       class="dialog"
-      title="物资编码识别及信息表"
+      title="设备编码识别及信息表"
       :visible.sync="dialog1Visible"
       width="90%"
     >
-      <el-table id="table1" :data="tableData1" style="width: 100%">
+      <el-table :data="tableData1" style="width: 100%">
         <el-table-column
-          property="fac"
-          label="电厂"
-          min-width="5%"
-        ></el-table-column>
-        <el-table-column
-          property="file_name"
-          label="文件名"
-          min-width="10%"
-        ></el-table-column>
-        <el-table-column
-          property="file_size"
-          label="文件大小"
-          min-width="5%"
-        ></el-table-column>
-        <el-table-column
-          property="code"
-          label="物资编码"
-          min-width="5%"
-        ></el-table-column>
-        <el-table-column
-          property="state"
-          label="识别状态分类"
-          min-width="5%"
-        ></el-table-column>
-        <el-table-column
-          property="correct_code"
-          label="纠错推荐"
-          min-width="15%"
+          v-for="(column,index) in infoTableColumns"
+          :index="index"
+          :key="index"
+          :label="column.label"
+          :property="column.prop"
+          :min-width="column.minWidth"
         ></el-table-column>
       </el-table>
     </el-dialog>
 
-    <!-- 查看选中文件中的物资编码识别结果统计表（表二） -->
+    <!-- 查看选中文件中的设备编码识别结果统计表（表二） -->
     <el-dialog
       class="dialog"
-      title="物资编码识别结果统计表"
+      title="设备编码识别结果统计表"
       :visible.sync="dialog2Visible"
       width="90%"
     >
-      <el-table id="table2" :data="tableData2" style="width: 100%">
+      <el-table :data="tableData2" style="width: 100%">      
         <el-table-column
           property="fac"
           label="电厂"
           min-width="10%"
         ></el-table-column>
         <el-table-column
-          property="file_name"
+          property="fileName"
           label="文件名"
           min-width="20%"
         ></el-table-column>
         <el-table-column
-          property="file_size"
+          property="fileSize"
           label="文件大小"
           min-width="10%"
         ></el-table-column>
@@ -131,17 +109,17 @@
           min-width="10%"
         ></el-table-column>
         <el-table-column
-          property="right_num"
+          property="rightNum"
           label="现有编码数"
           min-width="10%"
         ></el-table-column>
         <el-table-column
-          property="fault_num"
+          property="faultNum"
           label="失效编码数"
           min-width="10%"
         ></el-table-column>
         <el-table-column
-          property="fault_per"
+          property="faultRate"
           label="失效占比"
           min-width="10%"
         ></el-table-column>
@@ -168,53 +146,11 @@ export default {
         code: "",
       },
       tableData: [],
-      tableData1: [
-        {
-          a: "GF1",
-          b: "GF1-GRE-TPMAPI-0005",
-          c: "否",
-          file_name: "**",
-          fileSize: "**",
-          code: "9000079008",
-          state: "吻合",
-          e: "",
-          factory_state: "冻结采购",
-          group_state: "全部冻结",
-          cpn_level: "一般备件",
-        },
-        {
-          a: "GF1",
-          b: "GF1-GRE-TPMAPI-0005",
-          c: "否",
-          file_name: "**",
-          fileSize: "**",
-          code: "9000079012",
-          state: "疑似",
-          e: "351200051",
-          factory_state: "N/A",
-          group_state: "N/A",
-          cpn_level: "重要备件",
-        },
-      ],
-      tableData2: [
-        {
-          factory: "GF1",
-          codeSet: "GF1-GRE-TPMAPI-0005",
-          spv: "否",
-          fileName: "**",
-          file_size: "**",
-          right_num: "10",
-          fault_num: "1",
-          fault_per: "10%",
-          rec_num: "1",
-          facAF_num: "6",
-          facFB_num: "4",
-          gpAF_num: "0",
-          gpFB_num: "0",
-        },
-      ],
-      tableColumns:[{
-        label:'物资编码',
+      tableData1: [],
+      tableData2: [],
+      // 文件表格table列配置
+      filesTableColumns:[{
+        label:'设备编码',
         prop:'code',
         minWidth:'15%',
       },{
@@ -230,20 +166,39 @@ export default {
         prop:'times',
         minWidth:'10%',
       }],
+      // 识别及信息表table列
+      infoTableColumns:[{
+        label:"电厂",
+        prop:"fac",
+        minWidth:"10%",
+      },{
+        label:"文件名",
+        prop:"fileName",
+        minWidth:"10%",
+      },{
+        label:"文件大小",
+        prop:"fileSize",
+        minWidth:"10%",
+      },{
+        label:"设备编码",
+        prop:"code",
+        minWidth:"10%",
+      },{
+        label:"识别状态分类",
+        prop:"state",
+        minWidth:"10%",
+      },{
+        label:"纠错推荐",
+        prop:"correctCode",
+        minWidth:"20%",
+      }],
       selection: [], // 选中的数据
-      selectionAll: [], // 选中全部的数据
-      dialogVisible: false,
       dialog1Visible: false,
       dialog2Visible: false,
-      dialog3Visible: false,
       count: 0,
       currentPage: 1,
       pageSize: 15,
     };
-  },
-  components: {},
-  created() {
-    // this.initData();
   },
   methods: {
     // 获取表格数据
@@ -251,7 +206,6 @@ export default {
       if (this.search.code) {
         try {
           const data = await getResAnalysis(this.search.code);
-
           if (data.status == 10000) {
             // 数组合并
             let list = [];
@@ -261,7 +215,6 @@ export default {
             }
             console.log("表格数据", list);
             this.tableData = list;
-            this.selectionAll = list.map((item) => item.file_name);
             this.count = list.length;
           } else {
             throw new Error("获取数据失败");
@@ -270,7 +223,7 @@ export default {
           console.log("获取数据失败", err);
         }
       } else {
-        this.$message.error("请输入物资编码");
+        this.$message.error("请输入设备编码");
       }
     },
     // 获取并查看表格1的数据
@@ -278,10 +231,7 @@ export default {
       // 判断是否选中文件
       if (this.selection.length) {
         try {
-          // 获取表一的数据
-          // selectionJson = JSON.stringify(this.selection);
           const data = await getOneFileResult(this.selection);
-
           if (data.status == 10000) {
             // 数组合并
             let list = [];
@@ -290,7 +240,6 @@ export default {
               console.log(list);
             }
             console.log("表一", list);
-
             this.tableData1 = list;
 
             // 显示表一对话框
@@ -312,7 +261,7 @@ export default {
               // 生成表格
               const wb = XLSX.utils.table_to_book(table1, { sheet: "sheet 1" });
               // 下载表格
-              XLSX.writeFile(wb, "物资编码识别及信息表.xlsx");
+              XLSX.writeFile(wb, "设备编码识别及信息表.xlsx");
             }
           } else {
             throw new Error("获取数据失败");
@@ -331,26 +280,17 @@ export default {
         try {
           // 获取表2的数据
           const data = await getOneFileAnalysis(this.selection);
-
           if (data.status == 10000) {
-            // 数组合并
-            // let list = [];
-            // for (let i = 0; i < data.list.length; i++) {
-            //   list = list.concat(data.list[i]);
-            //   console.log(list);
-            // }
-            // console.log("表二", list);
             let list = data.data;
             // 计算疑似比率并插入
             list = list.map((item) => {
-              let totalNum = item.fault_num + item.right_num;
+              let totalNum = item.faultNum + item.rightNum;
               let FaultRate =
-                ((item.fault_num / totalNum) * 100).toFixed(2) + "%";
-              item.fault_per = totalNum ? FaultRate : 0;
+                ((item.faultNum / totalNum) * 100).toFixed(2) + "%";
+              item.faultRate = totalNum ? FaultRate : 0;
               return item;
             });
             this.tableData2 = list;
-
             // 显示表二对话框
             if (action === "view") {
               this.dialog2Visible = true;
@@ -367,11 +307,10 @@ export default {
               const table2 = document.querySelector(
                 "#table2 div.el-table__body-wrapper table"
               );
-
               // 生成表格
               const wb = XLSX.utils.table_to_book(table2, { sheet: "sheet 1" });
               // 下载表格
-              XLSX.writeFile(wb, "物资编码识别结果统计表.xlsx");
+              XLSX.writeFile(wb, "设备编码识别结果统计表.xlsx");
             }
           } else {
             throw new Error("获取数据失败");
@@ -390,7 +329,6 @@ export default {
         try {
           // 获取表一的数据
           const data = await createTable1(this.selection);
-
           if (data.status == 10000) {
             window.open(data.msg);
           } else {
@@ -430,7 +368,6 @@ export default {
         try {
           // 获取标注文件
           const data = await getHighlightUrl(this.selection);
-
           if (data.status == 10000) {
             for (const i in data.data) {
               if (data.data[i]) {
@@ -459,17 +396,15 @@ export default {
       console.log(row);
     },
     // 初始页currentPage、初始每页数据数pagesize和数据data
-    handleSizeChange: function (size) {
-            this.pageSize = size;
-            console.log(this.pageSize)  //每页下拉显示数据
+    handleSizeChange(size) {
+      this.pageSize = size;
     },
-    handleCurrentChange: function(currentPage){
-            this.currentPage = currentPage;
-            console.log(this.currentPage)  //点击第几页
+    handleCurrentChange(currentPage){
+      this.currentPage = currentPage;
     },
     // 计算提取编码数
     codeNum(row, column) {
-      return row.right_num + row.fault_num;
+      return row.rightNum + row.faultNum;
     },
   },
 };

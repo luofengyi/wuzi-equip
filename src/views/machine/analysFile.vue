@@ -174,53 +174,6 @@ export default {
       files: [], //文件列表
       directory: false, // 是否支持上传文件夹
       postAction: "/equip/analys/entire",
-      showDataColumn: [{
-        label: "电厂",
-        prop: "factory",
-        width: "",
-        formatter: "",
-      }, {
-        label: "文件名",
-        prop: "filename",
-        width: "",
-        formatter: "",
-      }, {
-        label: "文件大小",
-        prop: "filesize",
-        width: "",
-        formatter: "",
-      }, {
-        label: "上传进度",
-        prop: "progress",
-        width: "",
-        formatter: "",
-      }, {
-        label: "当前状态",
-        prop: "status",
-        width: "",
-        formatter: "",
-      }, {
-        label: "提取编码数",
-        prop: "codeNum",
-        width: "",
-        formatter: "",
-      }, {
-        label: "现有编码数",
-        prop: "rightNum",
-        width: "",
-        formatter: "",
-      }, {
-        label: "失效编码数",
-        prop: "faultNum",
-        width: "",
-        formatter: "",
-      },
-      {
-        label: "失效占比",
-        prop: "faultRate",
-        width: "",
-      },
-      ],
       sysType:'Q1',
       sysTypeOptions:sysOptions,
       tableData1: [],
