@@ -89,39 +89,14 @@
     >
       <el-table :data="tableData2" style="width: 100%">      
         <el-table-column
-          property="fac"
-          label="电厂"
-          min-width="10%"
-        ></el-table-column>
-        <el-table-column
-          property="fileName"
-          label="文件名"
-          min-width="20%"
-        ></el-table-column>
-        <el-table-column
-          property="fileSize"
-          label="文件大小"
-          min-width="10%"
-        ></el-table-column>
-        <el-table-column
-          :formatter="codeNum"
-          label="提取编码数"
-          min-width="10%"
-        ></el-table-column>
-        <el-table-column
-          property="rightNum"
-          label="现有编码数"
-          min-width="10%"
-        ></el-table-column>
-        <el-table-column
-          property="faultNum"
-          label="失效编码数"
-          min-width="10%"
-        ></el-table-column>
-        <el-table-column
-          property="faultRate"
-          label="失效占比"
-          min-width="10%"
+          v-for="(column,index) in resultTableColumns"
+          :index="index"
+          :key="index"
+          :label="column.label"
+          :property="column.prop"
+          :min-width="column.minWidth"
+          :show-overflow-tooltip="true"
+          :formatter="handleFormatter"
         ></el-table-column>
       </el-table>
     </el-dialog>
@@ -191,6 +166,36 @@ export default {
         label:"纠错推荐",
         prop:"correctCode",
         minWidth:"20%",
+      }],
+      // 识别结果统计表table列
+      resultTableColumns: [{
+        label:"电厂",
+        prop:"fac",
+        minWidth:"10%",
+      },{
+        label:"文件名",
+        prop:"fileName",
+        minWidth:"10%",
+      },{
+        label:"文件大小",
+        prop:"fileSize",
+        minWidth:"10%",
+      },{
+        label:"提取编码数",
+        prop:"codeNum",
+        minWidth:"10%",
+      },{
+        label:"现有编码数",
+        prop:"rightNum",
+        minWidth:"10%",
+      },{
+        label:"失效编码数",
+        prop:"faultNum",
+        minWidth:"10%",
+      },{
+        label:"失效占比",
+        prop:"faultRate",
+        minWidth:"10%",
       }],
       selection: [], // 选中的数据
       dialog1Visible: false,
@@ -402,9 +407,23 @@ export default {
     handleCurrentChange(currentPage){
       this.currentPage = currentPage;
     },
-    // 计算提取编码数
-    codeNum(row, column) {
-      return row.rightNum + row.faultNum;
+    // 表格数据列文本修饰
+    handleFormatter(row,column){
+      if (column.property==="codeNum") {
+        // 计算提取编码数
+        return row.rightNum + row.faultNum;
+      } else if (column.property==="fileSize") {
+        // 计算文件大小
+        let res = "";
+        if (row.file_size < 1000000) {
+          res = (row.file_size / 1024).toFixed(0) + "KB";
+        } else {
+          res = (row.file_size / 1024 / 1024).toFixed(2) + "MB";
+        }
+        return res;
+      } else {
+        return row[column.property];
+      }
     },
   },
 };

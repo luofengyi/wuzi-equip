@@ -37,6 +37,8 @@
           :label="column.label"
           :property="column.prop"
           :min-width="column.minWidth"
+          :show-overflow-tooltip="true"
+          :formatter="handleFormatter"
           align="center"
         ></el-table-column>
       </el-table>
@@ -79,19 +81,19 @@ export default {
           minWidth:'10%',
         },{
           label:'文件编码',
-          prop:'file_num',
+          prop:'fileNum',
           minWidth:'20%',
         },{
           label:'文件名',
-          prop:'file_name',
+          prop:'fileName',
           minWidth:'20%',
         },{
           label:'版本号',
-          prop:'nuclear_version',
+          prop:'nuclearVersion',
           minWidth:'10%',
         },{
           label:'文件大小',
-          prop:'file_size',
+          prop:'fileSize',
           minWidth:'10%',
         },{
           label:'提取编码数',
@@ -99,20 +101,19 @@ export default {
           minWidth:'10%',
         },{
           label:'现有编码数',
-          prop:'right_num',
+          prop:'rightNum',
           minWidth:'10%',
         },{
           label:'失效编码数',
-          prop:'fault_num',
+          prop:'faultNum',
           minWidth:'10%',
         },{
           label:'疑似占比',
-          prop:'fault_per',
+          prop:'faultRate',
           minWidth:'10%',
         },
       ],
       tableData: [],
-      currentRow: 20,
       offset: 0,
       limit: 10,
       count: 0,
@@ -132,10 +133,10 @@ export default {
           let list = data.data;
           // 计算疑似比率并插入
           list = list.map((item) => {
-            let totalNum = item.fault_num + item.right_num;
+            let totalNum = item.faultNum + item.rightNum;
             let FaultRate =
-              ((item.fault_num / totalNum) * 100).toFixed(2) + "%";
-            item.fault_per = totalNum ? FaultRate : "0.00%";
+              ((item.faultNum / totalNum) * 100).toFixed(2) + "%";
+            item.faultRate = totalNum ? FaultRate : "0.00%";
             return item;
           });
           this.tableData = list;
@@ -147,20 +148,18 @@ export default {
         console.log("获取数据失败", err);
       }
     },
-
     //根据文件编码获取数据
     async getDataByFileNum() {
       try {
         const data = await getTotalByFileNum(this.search.code);
-
         if (data.status == 10000) {
           let list = data.data;
           // 计算疑似比率并插入
           list = list.map((item) => {
-            let totalNum = item.fault_num + item.right_num;
+            let totalNum = item.faultNum + item.rightNum;
             let FaultRate =
-              ((item.fault_num / totalNum) * 100).toFixed(2) + "%";
-            item.fault_per = totalNum ? FaultRate : "0.00%";
+              ((item.faultNum / totalNum) * 100).toFixed(2) + "%";
+            item.faultRate = totalNum ? FaultRate : "0.00%";
             return item;
           });
           this.tableData = list;
@@ -172,20 +171,18 @@ export default {
         console.log("获取数据失败", err);
       }
     },
-
     //根据文件名获取数据
     async getDataByFileName() {
       try {
         const data = await getTotalByFileName(this.search.name);
-
         if (data.status == 10000) {
           let list = data.data;
           // 计算疑似比率并插入
           list = list.map((item) => {
-            let totalNum = item.fault_num + item.right_num;
+            let totalNum = item.faultNum + item.rightNum;
             let FaultRate =
-              ((item.fault_num / totalNum) * 100).toFixed(2) + "%";
-            item.fault_per = totalNum ? FaultRate : "0.00%";
+              ((item.faultNum / totalNum) * 100).toFixed(2) + "%";
+            item.faultRate = totalNum ? FaultRate : "0.00%";
             return item;
           });
           this.tableData = list;
@@ -197,7 +194,6 @@ export default {
         console.log("获取数据失败", err);
       }
     },
-
     // 每页显示的数据数改变
     handleSizeChange(val) {
       console.log(`每页 ${val} 条`);
@@ -208,9 +204,24 @@ export default {
       this.offset = (val - 1) * this.limit;
       this.getData();
     },
-    // 计算提取编码数
-    codeNum(row, column) {
-      return row.right_num + row.fault_num;
+    // 表格数据列文本修饰
+    handleFormatter(row,column){
+      // console.log('///',row,column);
+      if (column.property==="codeNum") {
+        // 计算提取编码数
+        return row.rightNum + row.faultNum;
+      } else if (column.property==="fileSize") {
+        // 计算文件大小
+        let res = "";
+        if (row.file_size < 1000000) {
+          res = (row.file_size / 1024).toFixed(0) + "KB";
+        } else {
+          res = (row.file_size / 1024 / 1024).toFixed(2) + "MB";
+        }
+        return res;
+      } else {
+        return row[column.property];
+      }
     },
   },
 };
@@ -222,13 +233,13 @@ export default {
 .box {
   position: relative;
   padding: 10px;
-  height: 100px;
+  // height: 100px;
   margin-bottom: 20px;
   border: 1px solid #cccccc;
   border-radius: 4px;
   background-color: #e5edf8;
   .el-form-item {
-    margin: 28px 40px 30px 10px;
+    margin: 10px 20px;
   }
 }
 
