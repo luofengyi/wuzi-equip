@@ -1,25 +1,34 @@
 // @import url("./mixin.less");
 
-// .box {
-//   padding: 20px;
-//   margin-bottom: 20px;
-//   border: 1px solid #eee;
-//   border-radius: 4px;
-//   .el-form-item {
-//     margin: 20px 20px 0 0;
-//   }
-// }
+.el-table {
+    ::v-deep th{
+        background-color:#c7d2e3;
+        color:#333333;
+      }
+    ::v-deep .el-table__body{
+        // 奇数行
+        tr:nth-child(2n+1) {
+            background-color:#e3e3e3;
+            color:#333333;
+        }
+        // 偶数行
+        tr:nth-child(2n) {
+            background-color:#d7dae1;
+            color:#333333
+        }
+    }
+}
 
-// .flex-between {
-//   .fj();
-// }
-
-// .flex-around {
-//   .fj(space-around);
-// }
-
-// .flex-col {
-//   display: flex;
-//   flex-direction: column;
-//   align-items: center;
-// }
+.dialog{
+    ::v-deep .el-dialog{
+        border-radius: 10px;
+        background-color: #E5EDF8;
+        ::v-deep .el-dialog__body {
+            padding: 0 0;
+            margin: 10px 10px;
+        }
+        ::v-deep .el-dialog__footer {
+            padding: 0 10px 10px 10px;
+        }
+    }
+}

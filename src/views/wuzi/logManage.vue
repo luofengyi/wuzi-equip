@@ -7,13 +7,10 @@
         ref="table"
         :data="tableData"
         highlight-current-row
-        strip
         height="auto"
         size="medium"
         style="width: 100%"
         empty-text="暂无日志信息"
-        :cell-style="cellStyle"
-        :header-cell-style="headerStyle"
       >
         <el-table-column
           v-for="(item,index) in tableColumns"
@@ -113,17 +110,6 @@ export default {
       this.currentPage = val;
       this.offset = (val - 1) * this.limit;
       this.getData();
-    },
-    cellStyle({ row, column, rowIndex, columnIndex }) {
-      if (rowIndex % 2 === 0) {
-        return "background-color:#d7dae1;color:#333333";
-      }
-      if (rowIndex % 2 === 1) {
-        return "background-color:#e3e3e3;;color:#333333";
-      }
-    },
-    headerStyle({ row, column, rowIndex, columnIndex }) {
-      return "background-color:#c7d2e3;;color:#333333";
     },
   },
 };

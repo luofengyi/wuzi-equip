@@ -124,12 +124,8 @@
         ref="table"
         :data="tableData.slice((currentPage-1)*pageSize,currentPage*pageSize)"
         highlight-current-row
-        stripe
-        border
         size="medium"
         @selection-change="handleSelectionChange"
-        :cell-style="cellStyle"
-        :header-cell-style="headerStyle"
       >
         <el-table-column type="selection" max-width="50px" align="center"> </el-table-column>
         <el-table-column
@@ -519,23 +515,11 @@ export default {
             this.currentPage = currentPage;
             console.log(this.currentPage)  //点击第几页
     },
-    cellStyle({ row, column, rowIndex, columnIndex }) {
-      if (rowIndex % 2 === 0) {
-        return "background-color:#d7dae1;color:#333333";
-      }
-      if (rowIndex % 2 === 1) {
-        return "background-color:#e3e3e3;;color:#333333";
-      }
-    },
-    headerStyle({ row, column, rowIndex, columnIndex }) {
-      return "background-color:#c7d2e3;;color:#333333";
-    },
   }
 };
 </script>
 
 <style lang="less" scoped>
-// @import url("../style/mixin.less");
 @import url("../../../assets/css/main.less");
 .box {
   position: relative;

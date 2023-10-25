@@ -71,12 +71,9 @@
       <el-table class="table" 
         :data="files" 
         highlight-current-row 
-        stripe 
         size="medium" 
         max-height="580"
         empty-text="暂无数据上传" 
-        :cell-style="cellStyle" 
-        :header-cell-style="headerStyle"
       >
         <el-table-column property="response.data.factory" label="电厂" min-width="10%" align="center"></el-table-column>
         <el-table-column :formatter="fileName" label="文件名" min-width="10%"
@@ -149,7 +146,7 @@
       </el-table>
     </div>
     <!-- 查看选中文件中的物资编码识别及信息表（表一） -->
-    <el-dialog title="物资编码识别及信息表" :visible.sync="dialog1Visible" width="64%">
+    <el-dialog title="物资编码识别及信息表" class="dialog" :visible.sync="dialog1Visible" width="64%">
       <hr />
       <el-table id="table1" :data="tableData1" style="width: 100%">
         <el-table-column property="fac" label="电厂" min-width="10%"></el-table-column>
@@ -166,7 +163,7 @@
     </el-dialog>
 
     <!-- 查看选中文件中的物资编码识别结果统计表（表二） -->
-    <el-dialog title="物资编码识别结果统计表" :visible.sync="dialog2Visible" width="90%">
+    <el-dialog title="物资编码识别结果统计表" class="dialog" :visible.sync="dialog2Visible" width="90%">
       <el-table id="table2" :data="tableData2" style="width: 100%">
         <el-table-column property="fac" label="电厂" min-width="10%"></el-table-column>
         <el-table-column property="file_name" label="文件名" min-width="10%"></el-table-column>
@@ -186,7 +183,6 @@
 
 <script>
 import FileUpload from "vue-upload-component";
-import { baseUrl } from "@/config/config";
 import {
   getResAnalysis,
   getOneFileAnalysis,
@@ -204,7 +200,7 @@ export default {
       name: "file",
       directory: false, // 是否支持上传文件夹
       uploadAuto: false, // 是否自动上传
-      postAction: baseUrl + "/upload/analysis",
+      postAction: "/upload/analysis",
       showDataColumn: [{
         label: "电厂",
         prop: "factory",
@@ -561,22 +557,12 @@ export default {
         return "";
       }
     },
-    cellStyle({ row, column, rowIndex, columnIndex }) {
-      if (rowIndex % 2 === 0) {
-        return "background-color:#d7dae1;color:#333333";
-      }
-      if (rowIndex % 2 === 1) {
-        return "background-color:#e3e3e3;;color:#333333";
-      }
-    },
-    headerStyle({ row, column, rowIndex, columnIndex }) {
-      return "background-color:#c7d2e3;;color:#333333";
-    },
   },
 };
 </script>
 
 <style lang="less" scoped>
+@import url("../../assets/css/main.less");
 .box {
   display: flex;
   flex-direction: row;
@@ -630,17 +616,5 @@ export default {
   position: fixed;
   right: 30px;
   bottom: 20px;
-}
-
-/* 表格单元格文本居中 */
-.centerText {
-  text-align: center !important;
-}
-</style>
-<style>
-hr {
-  color: #cccccc;
-  margin-block-start: 16px;
-  margin-block-end: 16px;
 }
 </style>

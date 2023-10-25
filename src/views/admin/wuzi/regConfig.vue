@@ -124,12 +124,8 @@
         ref="table"
         :data="tableData.slice((currentPage-1)*pageSize,currentPage*pageSize)"
         highlight-current-row
-        stripe
-        border
         size="medium"
         @selection-change="handleSelectionChange"
-        :cell-style="cellStyle"
-        :header-cell-style="headerStyle"
       >
         <el-table-column type="selection" max-width="50px" align="center"> </el-table-column>
         <el-table-column

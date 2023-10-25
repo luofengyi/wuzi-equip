@@ -7,13 +7,10 @@
         ref="table"
         :data="tableData"
         highlight-current-row
-        strip
         height="auto"
         size="medium"
         style="width: 100%"
         empty-text="暂无日志信息"
-        :cell-style="cellStyle"
-        :header-cell-style="headerStyle"
       >
         <el-table-column
           v-for="(item,index) in tableColumns"
@@ -130,7 +127,6 @@ export default {
 </script>
 
 <style lang="less" scoped>
-// @import url("../style/mixin.less");
 @import url("../../assets/css/main.less");
 .box {
   position: relative;
@@ -150,16 +146,6 @@ export default {
 </style>
 
 <style lang="less">
-.el-table th.is-leaf {
-  text-align: center;
-  height: 30px;
-  padding: 0 0 0 0;
-}
-.el-table td {
-  text-align: center;
-  height: 30px;
-  padding: 8px 0px 8px 0px;
-}
 .table-container{
   padding: 10px;
   border: 1px solid #cccccc;

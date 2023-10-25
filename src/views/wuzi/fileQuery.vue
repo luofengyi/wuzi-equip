@@ -27,16 +27,13 @@
     <div class="table-container">
       <el-table
         class="table"
-        ref="table0"
+        ref="table"
         :data="tableData.slice((currentPage-1)*pageSize,currentPage*pageSize)"
         highlight-current-row
-        stripe
         height="100%"
         size="medium"
         style="width: 100%"
         @selection-change="handleSelectionChange"
-        :cell-style="cellStyle"
-        :header-cell-style="headerStyle"
       >
         <el-table-column type="selection" min-width="5%"> </el-table-column>
         <el-table-column
@@ -66,6 +63,7 @@
 
     <!-- 查看选中文件中的物资编码识别及信息表（表一） -->
     <el-dialog
+      class="dialog"
       title="物资编码识别及信息表"
       :visible.sync="dialog1Visible"
       width="90%"
@@ -106,9 +104,10 @@
 
     <!-- 查看选中文件中的物资编码识别结果统计表（表二） -->
     <el-dialog
+      class="dialog"
       title="物资编码识别结果统计表"
       :visible.sync="dialog2Visible"
-      width="90%"
+      width="64%"
     >
       <el-table id="table2" :data="tableData2" style="width: 100%">
         <el-table-column
@@ -472,22 +471,12 @@ export default {
     codeNum(row, column) {
       return row.right_num + row.fault_num;
     },
-    cellStyle({ row, column, rowIndex, columnIndex }) {
-      if (rowIndex % 2 === 0) {
-        return "background-color:#d7dae1;color:#333333";
-      }
-      if (rowIndex % 2 === 1) {
-        return "background-color:#e3e3e3;;color:#333333";
-      }
-    },
-    headerStyle({ row, column, rowIndex, columnIndex }) {
-      return "background-color:#c7d2e3;;color:#333333";
-    },
   },
 };
 </script>
 
-<style lang="less">
+<style lang="less" scoped>
+@import url("../../assets/css/main.less");
 .box {
   position: relative;
   padding: 0px;

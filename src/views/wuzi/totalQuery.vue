@@ -28,10 +28,7 @@
         ref="table"
         :data="tableData"
         highlight-current-row
-        stripe
         empty-text="暂无文件上传"
-        :cell-style="cellStyle"
-        :header-cell-style="headerStyle"
       >
         <el-table-column
           v-for="(column,index) in tableColumns"
@@ -214,17 +211,6 @@ export default {
     // 计算提取编码数
     codeNum(row, column) {
       return row.right_num + row.fault_num;
-    },
-    cellStyle({ row, column, rowIndex, columnIndex }) {
-      if (rowIndex % 2 === 0) {
-        return "background-color:#d7dae1;color:#333333";
-      }
-      if (rowIndex % 2 === 1) {
-        return "background-color:#e3e3e3;;color:#333333";
-      }
-    },
-    headerStyle({ row, column, rowIndex, columnIndex }) {
-      return "background-color:#c7d2e3;;color:#333333";
     },
   },
 };

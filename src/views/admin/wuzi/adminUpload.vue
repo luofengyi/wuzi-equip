@@ -87,12 +87,8 @@
     <div class="table-container">
       <el-table 
         class="table" 
-        :data="files"
-        :cell-style="cellStyle" 
-        :header-cell-style="headerStyle" 
+        :data="files" 
         highlight-current-row 
-        stripe 
-        border
         max-height="595" 
         size="medium"
         empty-text="暂无文件上传" 
@@ -367,22 +363,12 @@ export default {
       }
       return res;
     },
-    cellStyle({ row, column, rowIndex, columnIndex }) {
-      if (rowIndex % 2 === 0) {
-        return "background-color:#d7dae1;color:#333333";
-      }
-      if (rowIndex % 2 === 1) {
-        return "background-color:#e3e3e3;;color:#333333";
-      }
-    },
-    headerStyle({ row, column, rowIndex, columnIndex }) {
-      return "background-color:#c7d2e3;;color:#333333";
-    },
   },
 };
 </script>
 
 <style lang="less" scoped>
+@import url("../../../assets/css/main.less");
 .box {
   // position: relative;
   display: flex;
