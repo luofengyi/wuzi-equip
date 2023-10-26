@@ -12,7 +12,8 @@
           v-model="files"
           :thread="3" 
           :timeout="600 * 1000" 
-          :directory="directory" 
+          :directory="directory"
+          :data="fileData"
           :postAction="postAction" 
           :custom-action="submitUpload"
         >
@@ -90,10 +91,11 @@
             <span v-else>未解析</span>
           </template>
         </el-table-column>
-        <el-table-column :formatter="codeNum" label="提取编码数" min-width="10%" align="center"></el-table-column>
-        <el-table-column prop="response.data.rightNum" label="现有编码数" min-width="10%" align="center"></el-table-column>
-        <el-table-column prop="response.data.faultNum" label="失效编码数" min-width="10%" align="center"></el-table-column>
-        <el-table-column :formatter="faultRate" label="失效占比" min-width="10%" align="center"></el-table-column>
+        <el-table-column prop="response.data.title" label="标题关键字" min-width="10%" :show-overflow-tooltip="true" align="center"></el-table-column>
+        <el-table-column prop="response.data.type" label="文档类型" min-width="10%" :show-overflow-tooltip="true" align="center"></el-table-column>
+        <el-table-column prop="response.data.homePage" label="文档主页" min-width="10%" :show-overflow-tooltip="true" align="center"></el-table-column>
+        <el-table-column prop="response.data.catalog" label="文档目录" min-width="10%" :show-overflow-tooltip="true" align="center"></el-table-column>
+       
         <el-table-column label="操作" min-width="15%" align="center">
           <template slot-scope="scope">
             <el-button 
@@ -113,12 +115,12 @@
               <a :href="scope.row.response.wordPath" target="_blank"> 下载 </a>
             </el-button>
             <el-button type="danger" size="mini" @click.prevent="$refs.upload.remove(scope.row)">移除</el-button>
-            <el-button
+            <!-- <el-button
               v-show="scope.row.response.status === 10000"
               type="success" 
               size="mini"
               @click="openInfoTable(scope.row.response.data.fileInfoId)" 
-            >查看</el-button>
+            >查看</el-button> -->
           </template>
         </el-table-column>
       </el-table>
@@ -130,11 +132,6 @@
         :rules="rules"
         label-position="right"
       >
-        <el-form-item label="文件上传路径" prop="filePath">
-          <el-col :span="15">
-            <el-input v-model="formData.filePath" placeholder="请输入文件上传路径"></el-input>
-          </el-col>
-        </el-form-item>
         <el-form-item label="是否需要工厂号" prop="isFactory">
           <el-radio-group v-model="formData.isFactory">
             <el-radio label="1">需要</el-radio>
@@ -159,7 +156,7 @@
       </span>
     </el-dialog>
     <!-- 查看选中文件中的物资编码识别及信息表（表一） -->
-    <el-dialog title="物资编码识别及信息表" class="dialog" :visible.sync="dialog1Visible" width="64%">
+    <!-- <el-dialog title="物资编码识别及信息表" class="dialog" :visible.sync="dialog1Visible" width="64%">
       <el-table id="table1" :data="tableData1" style="width: 100%">
         <el-table-column prop="fac" label="电厂" min-width="10%"></el-table-column>
         <el-table-column prop="fileName" label="文件名" min-width="20%"></el-table-column>
@@ -171,10 +168,10 @@
         <el-button @click="dialog1Visible = false"> 取 消 </el-button>
         <el-button type="success" @click="downloadTable1()"> 下 载 </el-button>
       </div>
-    </el-dialog>
+    </el-dialog> -->
 
     <!-- 查看选中文件中的物资编码识别结果统计表（表二） -->
-    <el-dialog title="物资编码识别结果统计表" class="dialog" :visible.sync="dialog2Visible" width="64%">
+    <!-- <el-dialog title="物资编码识别结果统计表" class="dialog" :visible.sync="dialog2Visible" width="64%">
       <el-table id="table2" :data="tableData2" style="width: 100%">
         <el-table-column prop="fac" label="电厂" min-width="10%"></el-table-column>
         <el-table-column prop="fileName" label="文件名" min-width="10%"></el-table-column>
@@ -188,7 +185,7 @@
         <el-button @click="dialog2Visible = false">取 消</el-button>
         <el-button type="success" @click="downloadTable2()"> 下 载 </el-button>
       </div>
-    </el-dialog>
+    </el-dialog> -->
   </div>
 </template>
 
@@ -205,58 +202,12 @@ export default {
   data() {
     return {
       files: [], //文件列表
+      // 携带单个文件对应的信息
+      fileData:{},
       directory: false, // 是否支持上传文件夹
       postAction: "/equip/classify/classify",
       currentRow: null, //用以单个解析时存参
-      showDataColumn: [{
-        label: "电厂",
-        prop: "factory",
-        width: "",
-        formatter: "",
-      }, {
-        label: "文件名",
-        prop: "filename",
-        width: "",
-        formatter: "",
-      }, {
-        label: "文件大小",
-        prop: "filesize",
-        width: "",
-        formatter: "",
-      }, {
-        label: "上传进度",
-        prop: "progress",
-        width: "",
-        formatter: "",
-      }, {
-        label: "当前状态",
-        prop: "status",
-        width: "",
-        formatter: "",
-      }, {
-        label: "提取编码数",
-        prop: "codeNum",
-        width: "",
-        formatter: "",
-      }, {
-        label: "现有编码数",
-        prop: "rightNum",
-        width: "",
-        formatter: "",
-      }, {
-        label: "失效编码数",
-        prop: "faultNum",
-        width: "",
-        formatter: "",
-      },
-      {
-        label: "失效占比",
-        prop: "faultRate",
-        width: "",
-      },
-      ],
       formData:{
-        filePath: '1',
         isFactory: '1',
         isEquipmentCode: '1',
         otherWord: '1',
@@ -304,15 +255,20 @@ export default {
     },
   },
   mounted() {
-    this.$watch(
-      ()=>this.$refs['upload'].uploaded,
-      (newVal,oldVal)=>{
-        // 所有文件解析完成后，打开设备编码识别结果表
-        if (newVal) {
-          this.openResultTable();
-        }
-      }
-    );
+    // this.$watch(
+    //   ()=>this.$refs['upload'].uploaded,
+    //   (newVal,oldVal)=>{
+    //     // 所有文件解析完成后，打开设备编码识别结果表
+    //     if (newVal) {
+    //       this.openResultTable();
+    //     }
+    //   }
+    // );
+  },
+  watch:{
+    files(newVal,oldVal){
+      console.log("///",newVal,oldVal);
+    },
   },
   methods: {
     // 自定义文件上传操作
@@ -320,7 +276,7 @@ export default {
       let formData = new FormData();
       formData.append("file", file.file);
       formData.append("type", 0);
-      formData.append("filePath", this.formData.filePath);
+      formData.append("filePath", file.file.webkitRelativePath?.split('/').slice(0,-1).join('/'));
       formData.append("isFactory", this.formData.isFactory);
       formData.append("isEquipmentCode", this.formData.isEquipmentCode);
       formData.append("otherWord", this.formData.otherWord);
@@ -341,11 +297,11 @@ export default {
       this.directory = true;
       input.onclick = null;
       input.click();
-      input.onclick = (e) => {
-        this.directory = false;
-        input.directory = false;
-        input.webkitdirectory = false;
-      };
+      // input.onclick = (e) => {
+      //   this.directory = false;
+      //   input.directory = false;
+      //   input.webkitdirectory = false;
+      // };
     },
     // 解析所有
     analysAllFile(){
