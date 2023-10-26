@@ -20,10 +20,20 @@
     </el-dialog>
     <!-- 搜索框和按钮 -->
     <div class="box">
-      <el-form :inline="true" class="demo-form-inline">
+      <el-form ref="addForm" :model="addForm" :inline="true" :rules="addRules">
         <el-col :gutter="20">
-          <el-form-item label="规则长度：">
-           <el-select v-model="ruleLength" 
+          <el-form-item prop="fac" label="电厂类型：">
+            <el-select class="sysSelection" v-model="addForm.fac" placeholder="电厂类型">
+              <el-option
+                v-for="item in sysTypeOptions"
+                :key="item.value"
+                :label="item.label"
+                :value="item.value"
+              ></el-option>
+            </el-select>
+          </el-form-item>
+          <el-form-item prop="length" label="规则长度：">
+           <el-select v-model="addForm.length" 
               clearable 
               filterable
               allow-create
@@ -39,30 +49,30 @@
                 </el-option>
             </el-select>
         </el-form-item>
-        <el-form-item label="规则表达式：">
+        <el-form-item prop="rule" label="规则表达式：">
           <el-input
-            v-model="ruleValue" 
+            v-model="addForm.rule" 
             placeholder="请输入正则规则(必填)"
           ></el-input>
           <i @click="reminder()" style="color: #347bba;margin-left: 20px;font-size: large;cursor: pointer;" class="el-icon-question"></i>
         </el-form-item>
-        <el-form-item label="规则示例：">
-          <el-input v-model="ruleExample" placeholder="请输入规则示例(选填)"></el-input>
+        <el-form-item prop="example" label="规则示例：">
+          <el-input v-model="addForm.example" placeholder="请输入规则示例(选填)"></el-input>
         </el-form-item>
         </el-col>
          <el-form-item>
-          <el-button type="primary" @click="getTurn()" :disabled="use">添加</el-button>
+          <el-button type="primary" @click="getTurn()" :disabled="!isAdmin">添加</el-button>
         </el-form-item>
         <el-form-item>
           <el-tooltip placement="bottom-start">
               <div slot="content">点击使所有改动生效</div>
-              <el-button type="primary" @click="restart" class="danger_button" :disabled="use">确认生效</el-button>
+              <el-button type="primary" @click="restart" class="danger_button" :disabled="!isAdmin">确认生效</el-button>
           </el-tooltip>
         </el-form-item>
         <el-form-item>
           <el-tooltip placement="bottom-start">
               <div slot="content">点击会重新导入默认初始配置(已配置信息不会被清除)</div>
-              <el-button type="primary" @click="initConfig()" class="danger_button" :disabled="use">导入默认规则</el-button>
+              <el-button type="primary" @click="initConfig()" class="danger_button" :disabled="!isAdmin">导入默认规则</el-button>
           </el-tooltip>
         </el-form-item>
         <el-form-item>
@@ -70,10 +80,20 @@
         </el-form-item>
       </el-form>
     </div>
-    <div class="box">
-      <el-form :inline="true" class="demo-form-inline">
-        <el-form-item label="规则状态：">
-          <el-select v-model="search.state" clearable placeholder="请选择规则状态">
+    <div class="box search-box">
+      <el-form ref="serachForm" :inline="true" :model="searchForm" :rules="searchRules">
+        <el-form-item prop="fac" label="电厂类型：">
+          <el-select class="sysSelection" v-model="searchForm.fac" placeholder="电厂类型">
+            <el-option
+              v-for="item in sysTypeOptions"
+              :key="item.value"
+              :label="item.label"
+              :value="item.value"
+            ></el-option>
+          </el-select>
+        </el-form-item>
+        <el-form-item prop="state" label="规则状态：">
+          <el-select v-model="searchForm.state" clearable placeholder="请选择规则状态">
               <el-option
                 v-for="item in stateOptions"
                 :key="item.value"
@@ -83,9 +103,9 @@
               </el-option>
           </el-select>
         </el-form-item>
-        <el-form-item label="规则长度：">
+        <el-form-item prop="length" label="规则长度：">
           <el-select 
-            v-model="search.length"
+            v-model="searchForm.length"
             clearable
             filterable
             allow-create
@@ -105,10 +125,10 @@
             <el-button type="primary" @click="queryRules()">查看当前规则</el-button>
         </el-form-item>
         <el-form-item>
-            <el-button type="primary" @click="changeState()" :disabled="use">改变选中规则状态</el-button>
+            <el-button type="primary" @click="changeState()" :disabled="!isAdmin">改变选中规则状态</el-button>
         </el-form-item>
         <el-form-item>
-            <el-button type="primary" @click="deleteRule()" :disabled="use">删除选中规则</el-button>
+            <el-button type="primary" @click="deleteRule()" :disabled="!isAdmin">删除选中规则</el-button>
         </el-form-item>
       </el-form>
     </div>
@@ -160,27 +180,61 @@
 import {
   addRule,
   getRules,
-  getAllRules,
   initSystem,
   restartSystem,
   regularConfig,
   deleteConfig,
 } from "@/api/machine";
-
+import { sysOptions } from '@/constant/machine';
 export default {
   data() {
     return {
-      search: {
+      // 添加规则表单
+      addForm: {
+        fac:"",
+        length:"",
+        rule:"",
+        example:"",
+      },
+      addRules:{
+        fac:[
+          { required: true, message:'请输入电厂类型', trigger:'blur'},
+        ],
+        ruleLength:[
+          { required: true, message:'请选择规则长度', trigger:'blur'},
+        ],
+        ruleValue:[
+          { required: true, message:'请选择正则规则', trigger:'blur'},
+        ],
+        ruleExample:[
+          { required: false, message:'请选择规则示例（选填）', trigger:'blur'},
+        ],
+      },
+      // 查询规则表单
+      searchForm: {
+        fac:"",
         state:"",
         length:"",
       },
+      searchRules:{
+        fac:[
+          { required: true, message:'请输入电厂类型', trigger:'blur'},
+        ],
+        state:[
+          { required: true, message:'请选择规则状态', trigger:'blur'},
+        ],
+        length:[
+          { required: true, message:'请选择规则长度', trigger:'blur'},
+        ],
+      },
       selection: [], // 选中的数据
       selectionAll: [], // 选中全部的数据
+      sysTypeOptions:sysOptions,
       count: 0,
       currentPage: 1,
       tableData: [],
       password: "WUZI@nuclear2022",
-      use: false,
+      isAdmin: false,
       tableColumns:[{
         label:'规则',
         prop:'rule',
@@ -199,93 +253,87 @@ export default {
         minWidth:'30%',
       }],
       stateOptions:[{
-          value: '0',
-          label: '失效'
-        }, {
-          value: '1',
-          label: '生效'
-        }],
-      lengthOptions:[{
-          value: '3',
-          label: '3'
-        }, {
-          value: '4',
-          label: '4'
-        },{
-          value: '5',
-          label: '5'
-        }, {
-          value: '6',
-          label: '6'
-        },{
-          value: '7',
-          label: '7'
-        }, {
-          value: '8',
-          label: '8'
-        },{
-          value: '9',
-          label: '9'
-        }, {
-          value: '10',
-          label: '10'
-        }, {
-          value: '11',
-          label: '11'
-        }],
-      ruleLength:'', // 添加规则长度
-      ruleLengths:[{
-          value: '3',
-          label: '3'
-        }, {
-          value: '4',
-          label: '4'
-        },{
-          value: '5',
-          label: '5'
-        }, {
-          value: '6',
-          label: '6'
-        },{
-          value: '7',
-          label: '7'
-        }, {
-          value: '8',
-          label: '8'
-        },{
-          value: '9',
-          label: '9'
-        }, {
-          value: '10',
-          label: '10'
-        },{
-          value: '11',
-          label: '11'
-        }, {
-          value: '12',
-          label: '12'
-        },{
-          value: '13',
-          label: '13'
-        }, {
-          value: '14',
-          label: '14'
-        },{
-          value: '15',
-          label: '15'
+        value: '0',
+        label: '失效'
+      }, {
+        value: '1',
+        label: '生效'
       }],
-      // 选中添加的规则
-      ruleValue: '',
-      // 用户输入的匹配示例（用于校验）
-      ruleExample:'',
+      lengthOptions:[{
+        value: '3',
+        label: '3'
+      }, {
+        value: '4',
+        label: '4'
+      },{
+        value: '5',
+        label: '5'
+      }, {
+        value: '6',
+        label: '6'
+      },{
+        value: '7',
+        label: '7'
+      }, {
+        value: '8',
+        label: '8'
+      },{
+        value: '9',
+        label: '9'
+      }, {
+        value: '10',
+        label: '10'
+      }, {
+        value: '11',
+        label: '11'
+      }],
+      ruleLengths:[{
+        value: '3',
+        label: '3'
+      }, {
+        value: '4',
+        label: '4'
+      },{
+        value: '5',
+        label: '5'
+      }, {
+        value: '6',
+        label: '6'
+      },{
+        value: '7',
+        label: '7'
+      }, {
+        value: '8',
+        label: '8'
+      },{
+        value: '9',
+        label: '9'
+      }, {
+        value: '10',
+        label: '10'
+      },{
+        value: '11',
+        label: '11'
+      }, {
+        value: '12',
+        label: '12'
+      },{
+        value: '13',
+        label: '13'
+      }, {
+        value: '14',
+        label: '14'
+      },{
+        value: '15',
+        label: '15'
+      }],
       // 当前所有规则
       allRules:'',
       pageSize:15, //分页器每页显示的数量
       selectChangeState:'',  //选中的需要改变规则状态的数据
-      passwordVisible: false,
+      passwordVisible: true,
     };
   },
-  components: {},
   created() {
     // 初始化正则规则表格
     this.initRules();
@@ -325,10 +373,10 @@ export default {
         this.$message.error("规则配置系统初始化失败！")
       }
     },
-    // 显示当前数据库中所有规则
+    // 页面初始话时显示当前数据库中所有规则，接口getRules()不传参
     async initRules(){
       try {
-        const data = await getAllRules();
+        const data =  await getRules({...this.searchForm});
         const changes = this.numChangeCh(data.data)
         this.allRules = changes;
         // console.log("allrules",this.allRules);
@@ -340,7 +388,7 @@ export default {
             }
             // console.log("表格数据", list);
             this.tableData = list;
-            this.selectionAll = list.map((item) => item.file_name);
+            this.selectionAll = list.map((item) => item.fileName);
             this.count = list.length;
             // console.log("num",this.count);
         } else {
@@ -352,49 +400,52 @@ export default {
     },
     // 查询当前规则
     async queryRules() {
-      try {
-          this.currentPage = 1;
-        var params = {
-          state : this.search.state,
-          length : this.search.length
-        };
-        const data = await getRules(params);
-        // console.log("data", data);
-        // 对数组操作更改规则状态 0->失效 1->生效
-        const changes = this.numChangeCh(data.data);
-        data.data = changes;
-        if (data.status === 10000) {
-          // 数组合并
-          let list = [];
-          for (let i = 0; i < data.data.length; i++) {
-            list = list.concat(data.data[i]);
-            // console.log(list);
+      this.$refs['serachForm'].validate(async(valid)=>{
+        if (valid) {
+          try {
+            this.currentPage = 1;
+            var params = {
+              fac:this.searchForm.fac,
+              state : this.searchForm.state,
+              length : this.searchForm.length
+            };
+            const data = await getRules(params);
+            // console.log("data", data);
+            // 对数组操作更改规则状态 0->失效 1->生效
+            const changes = this.numChangeCh(data.data);
+            data.data = changes;
+            if (data.status === 10000) {
+              // 数组合并
+              let list = [];
+              for (let i = 0; i < data.data.length; i++) {
+                list = list.concat(data.data[i]);
+                // console.log(list);
+              }
+              console.log("表格数据", list);
+              this.tableData = list;
+              this.selectionAll = list.map((item) => item.file_name);
+              this.count = list.length;
+            } else {
+              this.$message.error(data.msg);
+            }
+          } catch (err) {
+            console.log("获取数据失败", err);
           }
-          console.log("表格数据", list);
-          this.tableData = list;
-          this.selectionAll = list.map((item) => item.file_name);
-          this.count = list.length;
-        } else {
-          this.$message.error(data.msg);
         }
-      } catch (err) {
-        console.log("获取数据失败", err);
-      }
+      });
     },
     // 添加规则
     async getTurn(){
       try {
         console.log("规则总数",this.count);
-        console.log("输入正则规则:",this.ruleValue);
-        if (this.ruleLength === '') {
-          this.$message.error("规则长度不能为空！")
-        }
-        else{
+        this.$refs['addForm'].validate(async(valid)=>{
+          if (valid) {
             var params = {
-              length:this.ruleLength,
-              rule:this.ruleValue,
-              example:this.ruleExample,
-              state:1
+              ...this.addForm,
+              // fac:this.addForm.fac,
+              // rule:this.addForm.ruleValue,
+              // length:this.addForm.ruleLength,
+              state:1,
             }
             const data = await addRule(params);
             console.log("添加规则返回结果:", data);
@@ -406,8 +457,9 @@ export default {
               this.queryRules();
             }else{
               this.$message.error(data.msg);
-            }
-        }
+            } 
+          }
+        });      
       } catch (err) {
         console.log("获取数据失败", err);
       }
@@ -477,7 +529,7 @@ export default {
     confirmPassword(){
       if(this.password === "WUZI@nuclear2022"){
         this.passwordVisible = false;
-        this.use = false;
+        this.isAdmin = true;
         this.$message.success('授权成功请使用！');
       }else{
         this.$message.error('密码错误请重试！');
@@ -502,13 +554,11 @@ export default {
         });
     },
     // 初始页currentPage、初始每页数据数pagesize和数据data
-    handleSizeChange: function (size) {
-            this.pageSize = size;
-            console.log(this.pageSize)  //每页下拉显示数据
+    handleSizeChange(size) {
+      this.pageSize = size;
     },
-    handleCurrentChange: function(currentPage){
-            this.currentPage = currentPage;
-            console.log(this.currentPage)  //点击第几页
+    handleCurrentChange(currentPage){
+      this.currentPage = currentPage;
     },
   }
 };
@@ -524,19 +574,23 @@ export default {
   border-radius: 4px;
   background-color: #e5edf8;
   .el-form-item {
-      margin: 10px 40px 10px 10px;
+      margin: 10px 20px 10px 10px;
   }
-  //数据表格表头选框
-  .el-checkbox__input.is-disabled .el-checkbox__inner {
-    background-color: #ffffff;
-  }
-
   // 输入框样式
   .el-input {
-    width: 250px;
+    width: 200px;
   }
   .el-select{
-      width: 200px;
+      width: 150px;
+  }
+  .sysSelection{
+    width: 120px;
+    margin-right: 10px;
+    :hover {
+      color: #409EFF;
+      border-color: #c6e2ff;
+      background-color: #ecf5ff;
+    }
   }
   // 控制多选tag宽度
   .el-select__tags-text {
@@ -551,6 +605,21 @@ export default {
     border-color:red
   }
 }
+.search-box{
+  .sysSelection{
+    width: 120px;
+    margin-right: 10px;
+    :hover {
+      color: #409EFF;
+      border-color: #c6e2ff;
+      background-color: #ecf5ff;
+    }
+  }
+  .el-form-item {
+      margin: 10px 20px 20px 10px;
+  }
+}
+
 .table-container {
   .table{
     height: 300px;

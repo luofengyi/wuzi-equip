@@ -1,7 +1,7 @@
 <template>
   <div>
     <!--文件上传使用密码-->
-    <!-- <el-dialog
+    <el-dialog
       title="请输入使用密码"
       :visible.sync="passwordVisible"
       width="30%"
@@ -16,7 +16,7 @@
       <span slot="footer" class="dialog-footer">
         <el-button type="primary" @click="confirmPassword">确 定</el-button>
       </span>
-    </el-dialog> -->
+    </el-dialog>
     <!-- 表头 上传文件 -->
     <div class="box">
       <div class="el-upload el-upload--text left-box">

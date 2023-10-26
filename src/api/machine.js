@@ -268,22 +268,12 @@ export function restartSystem() {
     });
 }
 
-// 无参查询所有正则规则
-export function getAllRules(params) {
-    return request({
-        url: '/equipRule/query',
-        method: 'get',
-        data: params,
-        headers: {
-            "Content-Type": "application/json"
-        }
-    });
-}
-// 筛选查询已有规则
+
+// 筛选查询已有规则（不传参即为查所有）
 export function getRules(params) {
     return request({
-        url: '/equipRule/query?state=' + params.state + "&length=" + params.length,
-        method: 'get',
+        url: '/equipRule/query',
+        method: 'post',
         data: params,
         headers: {
             "Content-Type": "application/json"
