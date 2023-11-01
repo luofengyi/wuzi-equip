@@ -30,9 +30,6 @@
         ref="table"
         :data="tableData.slice((currentPage-1)*pageSize,currentPage*pageSize)"
         highlight-current-row
-        height="100%"
-        size="medium"
-        style="width: 100%"
         @selection-change="handleSelectionChange"
       >
         <el-table-column type="selection" min-width="5%"> </el-table-column>
@@ -43,6 +40,7 @@
           :label="column.label"
           :property="column.prop"
           :min-width="column.minWidth"
+          align="center"
         ></el-table-column>
       </el-table>
       <div class="pagination">
@@ -76,6 +74,7 @@
           :label="column.label"
           :property="column.prop"
           :min-width="column.minWidth"
+          align="center"
         ></el-table-column>
       </el-table>
     </el-dialog>
@@ -97,6 +96,7 @@
           :min-width="column.minWidth"
           :show-overflow-tooltip="true"
           :formatter="handleFormatter"
+          align="center"
         ></el-table-column>
       </el-table>
     </el-dialog>
@@ -447,9 +447,8 @@ export default {
   border: 1px solid #cccccc;
   border-radius: 4px;
   background-color: #e5edf8;
-  .table{
-    height: 60vh;
-    border-radius: 4px;
+  .el-table{
+    height: 70vh;
     overflow:scroll;
   }
   .pagination{
