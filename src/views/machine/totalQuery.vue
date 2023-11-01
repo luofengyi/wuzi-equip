@@ -213,10 +213,10 @@ export default {
       } else if (column.property==="fileSize") {
         // 计算文件大小
         let res = "";
-        if (row.file_size < 1000000) {
-          res = (row.file_size / 1024).toFixed(0) + "KB";
+        if (row.fileSize < 1000000) {
+          res = (row.fileSize / 1024).toFixed(0) + "KB";
         } else {
-          res = (row.file_size / 1024 / 1024).toFixed(2) + "MB";
+          res = (row.fileSize / 1024 / 1024).toFixed(2) + "MB";
         }
         return res;
       } else {

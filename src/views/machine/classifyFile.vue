@@ -92,6 +92,7 @@
           </template>
         </el-table-column>
         <el-table-column prop="response.data.title" label="标题关键字" min-width="10%" :show-overflow-tooltip="true" align="center"></el-table-column>
+        <el-table-column prop="response.data.path" label="路径关键字" min-width="10%" :show-overflow-tooltip="true" align="center"></el-table-column>
         <el-table-column prop="response.data.type" label="文档类型" min-width="10%" :show-overflow-tooltip="true" align="center"></el-table-column>
         <el-table-column prop="response.data.homePage" label="文档主页" min-width="10%" :show-overflow-tooltip="true" align="center"></el-table-column>
         <el-table-column prop="response.data.catalog" label="文档目录" min-width="10%" :show-overflow-tooltip="true" align="center"></el-table-column>
@@ -115,12 +116,6 @@
               <a :href="scope.row.response.wordPath" target="_blank"> 下载 </a>
             </el-button>
             <el-button type="danger" size="mini" @click.prevent="$refs.upload.remove(scope.row)">移除</el-button>
-            <!-- <el-button
-              v-show="scope.row.response.status === 10000"
-              type="success" 
-              size="mini"
-              @click="openInfoTable(scope.row.response.data.fileInfoId)" 
-            >查看</el-button> -->
           </template>
         </el-table-column>
       </el-table>
@@ -155,37 +150,6 @@
         <el-button type="primary" @click="confirmAnalys">确定解析</el-button>
       </span>
     </el-dialog>
-    <!-- 查看选中文件中的物资编码识别及信息表（表一） -->
-    <!-- <el-dialog title="物资编码识别及信息表" class="dialog" :visible.sync="dialog1Visible" width="64%">
-      <el-table id="table1" :data="tableData1" style="width: 100%">
-        <el-table-column prop="fac" label="电厂" min-width="10%"></el-table-column>
-        <el-table-column prop="fileName" label="文件名" min-width="20%"></el-table-column>
-        <el-table-column prop="fileSize" label="文件大小" min-width="10%"></el-table-column>
-        <el-table-column prop="code" label="物资编码" min-width="10%"></el-table-column>
-        <el-table-column prop="state" label="识别状态分类" min-width="12%"></el-table-column>
-      </el-table>
-      <div slot="footer" class="dialog-footer">
-        <el-button @click="dialog1Visible = false"> 取 消 </el-button>
-        <el-button type="success" @click="downloadTable1()"> 下 载 </el-button>
-      </div>
-    </el-dialog> -->
-
-    <!-- 查看选中文件中的物资编码识别结果统计表（表二） -->
-    <!-- <el-dialog title="物资编码识别结果统计表" class="dialog" :visible.sync="dialog2Visible" width="64%">
-      <el-table id="table2" :data="tableData2" style="width: 100%">
-        <el-table-column prop="fac" label="电厂" min-width="10%"></el-table-column>
-        <el-table-column prop="fileName" label="文件名" min-width="10%"></el-table-column>
-        <el-table-column prop="fileSize" label="文件大小" min-width="10%"></el-table-column>
-        <el-table-column :formatter="codeNum" label="提取编码数" min-width="10%"></el-table-column>
-        <el-table-column prop="rightNum" label="现有编码数" min-width="10%"></el-table-column>
-        <el-table-column prop="faultNum" label="失效编码数" min-width="10%"></el-table-column>
-        <el-table-column prop="faultRate" label="失效占比" min-width="10%"></el-table-column>
-      </el-table>
-      <div slot="footer" class="dialog-footer">
-        <el-button @click="dialog2Visible = false">取 消</el-button>
-        <el-button type="success" @click="downloadTable2()"> 下 载 </el-button>
-      </div>
-    </el-dialog> -->
   </div>
 </template>
 
@@ -202,8 +166,7 @@ export default {
   data() {
     return {
       files: [], //文件列表
-      // 携带单个文件对应的信息
-      fileData:{},
+      fileData:{}, // 携带单个文件对应的信息
       directory: false, // 是否支持上传文件夹
       postAction: "/equip/classify/classify",
       currentRow: null, //用以单个解析时存参
@@ -224,12 +187,7 @@ export default {
         ],
         // otherWord:[],
       },
-      tableData1: [],
-      tableData2: [],
-      selection: [], // 选中的文件id数组
       selectInfoVisible: false,
-      dialog1Visible: false,
-      dialog2Visible: false,
     };
   },
   computed: {
@@ -254,22 +212,7 @@ export default {
       return num;
     },
   },
-  mounted() {
-    // this.$watch(
-    //   ()=>this.$refs['upload'].uploaded,
-    //   (newVal,oldVal)=>{
-    //     // 所有文件解析完成后，打开设备编码识别结果表
-    //     if (newVal) {
-    //       this.openResultTable();
-    //     }
-    //   }
-    // );
-  },
-  watch:{
-    files(newVal,oldVal){
-      console.log("///",newVal,oldVal);
-    },
-  },
+  mounted() {},
   methods: {
     // 自定义文件上传操作
     async submitUpload(file, component) {
@@ -297,11 +240,11 @@ export default {
       this.directory = true;
       input.onclick = null;
       input.click();
-      // input.onclick = (e) => {
-      //   this.directory = false;
-      //   input.directory = false;
-      //   input.webkitdirectory = false;
-      // };
+      input.onclick = (e) => {
+        this.directory = false;
+        input.directory = false;
+        input.webkitdirectory = false;
+      };
     },
     // 解析所有
     analysAllFile(){
@@ -334,123 +277,6 @@ export default {
         this.selectInfoVisible = true;   
       } else if(type==="cancel"){
         this.$refs.upload.update(row, { error: 'cancel' });
-      }
-    },
-    // 打开物资编码识别及信息表
-    async openInfoTable(fileId) {
-      // 拼接文件id数组
-      let fileIdList = [];
-      // 查看单个文件
-      if (fileId) {
-        fileIdList = [fileId];
-      } else {
-        fileIdList = this.files.map((item) => {
-          return item.response.data.fileInfoId;
-        });
-      }
-      this.selection = fileIdList;
-      // 判断是否选中文件
-      if (fileIdList.length) {
-        try {
-          // 获取表一的数据
-          const data = await getOneFileResult(fileIdList);
-          if (data.status === 10000) {
-            // 数组合并
-            let list = [];
-            for (let i = 0; i < data.data.length; i++) {
-              list = list.concat(data.data[i]);
-              console.log(list);
-            }
-            console.log("表一", list);
-            this.tableData1 = list;
-            // 显示表一对话框
-            this.dialog1Visible = true;
-          } else {
-            throw new Error("获取数据失败");
-          }
-        } catch (err) {
-          console.log("获取数据失败", err);
-        }
-      } else {
-        this.$message.error("请选择文件");
-      }
-    },
-    // 下载物资编码识别及信息表
-    async downloadTable1() {
-      // 判断是否选中文件
-      if (this.selection.length) {
-        try {
-          // 获取表一的数据
-          const data = await createTable1(this.selection);
-          if (data.status == 10000) {
-            window.open(data.msg);
-          } else {
-            throw new Error("下载表格1失败");
-          }
-        } catch (err) {
-          console.log("下载表格1失败", err);
-        }
-      } else {
-        this.$message.error("请选择文件");
-      }
-    },
-    // 打开物资编码识别结果表
-    async openResultTable() {
-      // 拼接文件名数组
-      let fileIdList = this.files.map((item) => {
-        return item.response.data.fileInfoId;
-      });
-      // 判断是否选中文件
-      if (fileIdList && fileIdList.length) {
-        try {
-          // 获取表2的数据
-          const data = await getOneFileAnalysis(fileIdList);
-          if (data.status === 10000) {
-            let list = data.data;
-            // 计算疑似比率并插入
-            list = list.map((item) => {
-              let totalNum = item.fault_num + item.right_num;
-              let FaultRate =
-                ((item.fault_num / totalNum) * 100).toFixed(2) + "%";
-              item.fault_per = totalNum ? FaultRate : 0;
-              return item;
-            });
-            this.tableData2 = list;
-
-            // 显示表二对话框
-            this.dialog2Visible = true;
-          } else {
-            throw new Error("获取数据失败");
-          }
-        } catch (err) {
-          console.log("获取数据失败", err);
-        }
-      } else {
-        this.$message.error("请选择文件");
-      }
-    },
-    // 下载物资编码识别结果表
-    async downloadTable2() {
-      // 拼接文件名数组
-      let fileIdList = this.files.map((item) => {
-        return item.response.data.fileInfoId;
-      });
-      // 判断是否选中文件
-      if (fileIdList && fileIdList.length) {
-        try {
-          // 获取物资编码识别结果表的数据
-          const data = await createTable2(fileIdList);
-
-          if (data.status === 10000) {
-            window.open(data.msg);
-          } else {
-            throw new Error("下载表格2失败");
-          }
-        } catch (err) {
-          console.log("下载表格2失败", err);
-        }
-      } else {
-        this.$message.error("请选择文件");
       }
     },
     // 重新上传失败文件
