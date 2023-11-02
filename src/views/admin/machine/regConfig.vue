@@ -139,7 +139,6 @@
         ref="table"
         :data="tableData.slice((currentPage-1)*pageSize,currentPage*pageSize)"
         highlight-current-row
-        size="medium"
         @selection-change="selectChange"
       >
         <el-table-column type="selection" max-width="50px" align="center"> </el-table-column>
@@ -556,8 +555,9 @@ export default {
 }
 
 .table-container {
-  .table{
-    height: 300px;
+  .el-table{
+    height: 65vh;
+    overflow:scroll;
   }
   .pagination{
     display: flex; 
