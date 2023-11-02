@@ -36,7 +36,7 @@ export function request(config) {
 
     // 请求拦截器
     instance.interceptors.request.use(config => {
-        console.log("request headers", config.headers);
+        // console.log("request headers", config.headers);
         //拦截后需要将拦截下来的请求数据返回发送
         config = {
             ...config,

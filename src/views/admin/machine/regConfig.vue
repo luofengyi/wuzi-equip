@@ -330,7 +330,7 @@ export default {
       // 当前所有规则
       allRules:'',
       pageSize:15, //分页器每页显示的数量
-      selectChangeState:'',  //选中的需要改变规则状态的数据
+      selectedRows:'',  //选中的需要改变规则状态的数据
       passwordVisible: true,
     };
   },
@@ -476,14 +476,14 @@ export default {
     // 选中状态改变
     handleSelectionChange(val) {
       console.log("选中的数据", val);
-      this.selectChangeState = val;
+      this.selectedRows = val;
     },
     // 改变规则状态
     async changeState(){
       var params = [];
       // 先更改页面显示的规则状态
-        for (let index = 0; index < this.selectChangeState.length; index++) {
-            var selectData = this.selectChangeState[index];
+        for (let index = 0; index < this.selectedRows.length; index++) {
+            var selectData = this.selectedRows[index];
             if (selectData.state === "生效") {
               selectData.state = "失效";
             }else{
@@ -508,13 +508,13 @@ export default {
     },
     // 删除规则
     async deleteRule(){
-      for (let index = 0; index < this.selectChangeState.length; index++) {
-        var selectData = this.selectChangeState[index];
+      for (let index = 0; index < this.selectedRows.length; index++) {
+        var selectData = this.selectedRows[index];
         if(selectData.state==='生效') selectData.state = 1
           else selectData.state = 0
         const data = await deleteConfig(selectData);
         console.log("删除规则返回数据：",data);
-        if (index == this.selectChangeState.length-1) {
+        if (index == this.selectedRows.length-1) {
           this.queryRules(); //更新规则列表数据
           if (data.data != null) {
               this.$message.success(data.data);

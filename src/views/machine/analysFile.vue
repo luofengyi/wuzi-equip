@@ -43,6 +43,7 @@
         <el-button :disabled="files.length == 0" @click.prevent="$refs.upload.active = false">取消所有</el-button>
         <el-button :disabled="files.length == 0" @click.prevent="removeSuccessFile()">移除成功文件</el-button>
         <el-button :disabled="files.length == 0" @click.prevent="$refs.upload.clear()">移除所有</el-button>
+        <el-button v-show="selectedFiles.length !== 0" @click="downloadAllResults()"> 下载识别结果 </el-button>
       </div>
     </div>
 
@@ -61,14 +62,17 @@
 
     <!-- 表格 展示数据-->
     <div class="table-container">
-      <el-table class="table" 
+      <el-table 
+        class="table" 
         :data="files" 
         highlight-current-row 
         size="medium" 
         max-height="580"
         empty-text="暂无数据上传" 
+        @select="selectChange"
       >
-        <el-table-column prop="factory" label="电厂" min-width="8%" align="center"></el-table-column>
+        <el-table-column type="selection" min-width="5%" :selectable="selectRow" align="center"></el-table-column>
+        <el-table-column :formatter="factory" label="电厂"  min-width="8%" align="center"></el-table-column>
         <el-table-column :formatter="fileName" label="文件名" min-width="10%" :show-overflow-tooltip="true" align="center"></el-table-column>
         <el-table-column :formatter="fileSize" label="文件大小" min-width="10%" align="center">
           <template slot-scope="scope">
@@ -92,8 +96,8 @@
           </template>
         </el-table-column>
         <el-table-column :formatter="codeNum" label="提取编码数" min-width="8%" align="center"></el-table-column>
-        <el-table-column prop="rightNum" label="现有编码数" min-width="8%" align="center"></el-table-column>
-        <el-table-column prop="faultNum" label="失效编码数" min-width="8%" align="center"></el-table-column>
+        <el-table-column prop="response.data.rightNum" label="现有编码数" min-width="8%" align="center"></el-table-column>
+        <el-table-column prop="response.data.faultNum" label="失效编码数" min-width="8%" align="center"></el-table-column>
         <el-table-column :formatter="faultRate" label="失效占比" min-width="8%" align="center"></el-table-column>
         <el-table-column label="操作" min-width="15%" align="center">
           <template slot-scope="scope">
@@ -126,33 +130,17 @@
     </div>
     <!-- 查看选中文件中的设备编码识别及信息表（表一） -->
     <el-dialog title="设备编码识别及信息表" class="dialog" :visible.sync="dialog1Visible" width="64%">
-      <el-table :data="tableData1" style="width: 100%">
-        <el-table-column prop="fac" label="电厂" min-width="10%"></el-table-column>
-        <el-table-column :formatter="fileName" prop="fileName" label="文件名" min-width="20%"></el-table-column>
-        <el-table-column :formatter="fileSize" prop="fileSize" label="文件大小" min-width="10%"></el-table-column>
-        <el-table-column prop="code" label="设备编码" min-width="10%"></el-table-column>
-        <el-table-column prop="state" label="识别状态分类" min-width="12%"></el-table-column>
+      <el-table :data="tableData1" style="width: 100%" @select="selectInfoChange">
+        <el-table-column type="selection" min-width="5%" align="center"></el-table-column>
+        <el-table-column :formatter="resultFac" label="电厂" min-width="10%"  align="center"></el-table-column>
+        <el-table-column :formatter="resultFileName" prop="fileName" :show-overflow-tooltip="true" label="文件名" min-width="20%"  align="center"></el-table-column>
+        <el-table-column :formatter="resultFileSize" prop="fileSize" label="文件大小" min-width="10%"  align="center"></el-table-column>
+        <el-table-column prop="code" label="设备编码" min-width="10%"  align="center"></el-table-column>
+        <el-table-column prop="state" label="识别状态分类" min-width="12%"  align="center"></el-table-column>
       </el-table>
       <div slot="footer" class="dialog-footer">
         <el-button @click="dialog1Visible = false"> 取 消 </el-button>
-        <el-button type="success" @click="downloadTable1()"> 下 载 </el-button>
-      </div>
-    </el-dialog>
-
-    <!-- 查看选中文件中的设备编码识别结果统计表（表二） -->
-    <el-dialog title="设备编码识别结果统计表" class="dialog" :visible.sync="dialog2Visible" width="64%">
-      <el-table :data="tableData2" style="width: 100%">
-        <el-table-column prop="fac" label="电厂" min-width="10%"></el-table-column>
-        <el-table-column :formatter="fileName" prop="fileName" label="文件名" min-width="10%"></el-table-column>
-        <el-table-column :formatter="fileSize" prop="fileSize" label="文件大小" min-width="10%"></el-table-column>
-        <el-table-column :formatter="codeNum" label="提取编码数" min-width="10%"></el-table-column>
-        <el-table-column prop="rightNum" label="现有编码数" min-width="10%"></el-table-column>
-        <el-table-column prop="faultNum" label="失效编码数" min-width="10%"></el-table-column>
-        <el-table-column prop="faultRate" label="失效占比" min-width="10%"></el-table-column>
-      </el-table>
-      <div slot="footer" class="dialog-footer">
-        <el-button @click="dialog2Visible = false">取 消</el-button>
-        <el-button type="success" @click="downloadTable2()"> 下 载 </el-button>
+        <el-button type="success" @click="downloadSingleResult()"> 下 载 </el-button>
       </div>
     </el-dialog>
   </div>
@@ -161,7 +149,6 @@
 <script>
 import FileUpload from "vue-upload-component";
 import {
-  getOneFileAnalysis,
   getOneFileResult,
   createTable1,
   createTable2,
@@ -177,10 +164,9 @@ export default {
       sysType:'Q1',
       sysTypeOptions:sysOptions,
       tableData1: [],
-      tableData2: [],
-      selection: [], // 选中的文件的id数组
+      selectedFiles:[], // 选中的所有文件的id 为主table服务，共给下载识别结果表
+      selectedInfo: [], // 设备编码识别及信息表中选中的文件的，共给下载信息表
       dialog1Visible: false,
-      dialog2Visible: false,
     };
   },
   computed: {
@@ -204,17 +190,6 @@ export default {
       });
       return num;
     },
-  },
-  mounted() {
-    this.$watch(
-      ()=>this.$refs['upload'].uploaded,
-      (newVal,oldVal)=>{
-        // 所有文件解析完成后，打开设备编码识别结果表
-        if (newVal) {
-          this.openResultTable();
-        }
-      }
-    );
   },
   methods: {
     // 自定义文件上传操作
@@ -266,11 +241,8 @@ export default {
       if (fileId) {
         fileIdList = [fileId];
       } else {
-        fileIdList = this.files.map((item) => {
-          return item.response.data.fileInfoId;
-        });
+        this.$message.error("请选择文件");
       }
-      this.selection = fileIdList;
       // 判断是否选中文件
       if (fileIdList.length) {
         try {
@@ -281,9 +253,9 @@ export default {
             let list = [];
             for (let i = 0; i < data.data.length; i++) {
               list = list.concat(data.data[i]);
-              console.log(list);
+              // console.log(list);
             }
-            console.log("表一", list);
+            // console.log("表一", list);
             this.tableData1 = list;
             // 显示表一对话框
             this.dialog1Visible = true;
@@ -297,13 +269,26 @@ export default {
         this.$message.error("请选择文件");
       }
     },
+    // 返回该行文件是否可勾选
+    selectRow(row,index){
+      return row.success;
+    },
+    // 勾选文件改变时更新勾选数组
+    selectChange(selection){
+      this.selectedFiles = selection;
+    },
+    // 识别即信息表中勾选文件改变时更新勾选数组
+    selectInfoChange(selection){
+      this.selectedInfo = selection;
+    },
     // 下载设备编码识别及信息表
-    async downloadTable1() {
+    async downloadSingleResult() {
+      // console.log("//",this.selectedInfo);
       // 判断是否选中文件
-      if (this.selection.length) {
+      if (this.selectedInfo.length) {
         try {
           // 获取表一的数据
-          const data = await createTable1(this.selection);
+          const data = await createTable1(this.selectedInfo);
           if (data.status == 10000) {
             window.open(data.msg);
           } else {
@@ -316,46 +301,10 @@ export default {
         this.$message.error("请选择文件");
       }
     },
-    // 打开设备编码识别结果表
-    async openResultTable() {
-      // 已成功上传文件的id数组
-      let uploadedIdList = this.files.map((item) => {
-        if (item.response.status === 10000) {
-          return item.response.data.fileInfoId;
-        }
-      });
-      // 判断是否选中文件
-      if (uploadedIdList && uploadedIdList.length) {
-        try {
-          // 获取表2的数据
-          const data = await getOneFileAnalysis(uploadedIdList);
-          if (data.status === 10000) {
-            let list = data.data;
-            // 计算疑似比率并插入
-            list = list.map((item) => {
-              let totalNum = item.fault_num + item.right_num;
-              let FaultRate =
-                ((item.fault_num / totalNum) * 100).toFixed(2) + "%";
-              item.fault_per = totalNum ? FaultRate : 0;
-              return item;
-            });
-            this.tableData2 = list;
-            // 显示表二对话框
-            this.dialog2Visible = true;
-          } else {
-            throw new Error("获取数据失败");
-          }
-        } catch (err) {
-          console.log("获取数据失败", err);
-        }
-      } else {
-        this.$message.error("请选择文件");
-      }
-    },
     // 下载设备编码识别结果表
-    async downloadTable2() {
+    async downloadAllResults() {
       // 拼接文件名数组
-      let uploadedIdList = this.files.map((item) => {
+      let uploadedIdList = this.selectedFiles.map((item) => {
         return item.response.data.fileInfoId;
       });
       // 判断是否选中文件
@@ -381,16 +330,36 @@ export default {
         return item.response.status != 10000
       })
     },
+    // 电厂格式化显示
+    factory(row){
+      if (row.success) {
+        let option = sysOptions.find(function(option){ 
+          return option.value === row.response.data.factory;
+        });
+        return option ? option.label : '';
+      } else {
+        return '';
+      }
+    },
+    // 后续统计表和信息表的电厂格式化显示
+    resultFac(row){
+      let option = sysOptions.find(function(option){ 
+        return option.value === row.fac;
+      });
+      return option ? option.label : '';
+    },
     // 文件名格式化
     fileName(row, column) {
-      if (row.response.fileName) {
-        return row.response.fileName;
-      }
+      // console.log("file",row);
       let name = row.name;
       let leftIndex = name.lastIndexOf("/");
       let rightIndex = name.lastIndexOf(".");
       name = name.substring(leftIndex + 1, rightIndex);
       return name;
+    },
+    // 后续统计表和信息表的文件名格式化
+    resultFileName(row, column){
+      return row.fileName;
     },
     // 文件大小格式化
     fileSize(row, column) {
@@ -402,17 +371,26 @@ export default {
       }
       return res;
     },
+    // 后续统计表和信息表的文件大小格式化
+    resultFileSize(row, column){
+      let res = "";
+      if (row.fileSize < 1000000) {
+        res = (row.fileSize / 1024).toFixed(0) + "KB";
+      } else {
+        res = (row.fileSize / 1024 / 1024).toFixed(2) + "MB";
+      }
+      return res;
+    },
     // 计算提取编码数
     codeNum(row, column) {
       let totalNum = 0;
       // 判断是上传表还是结果表
       if (row.success) {
-        totalNum = row.response.data.rightNum + row.response.data.faultNum;
+        totalNum = parseInt(row.response.data.rightNum) + parseInt(row.response.data.faultNum);
       } else {
-        totalNum = row.right_num + row.fault_num;
+        totalNum = parseInt(row.rightNum) + parseInt(row.faultNum);
       }
-
-      if (totalNum === 0) {
+      if (totalNum===0) {
         return 0;
       }
       return totalNum ? totalNum : "";
@@ -421,14 +399,14 @@ export default {
     faultRate(row, column) {
       let totalNum = 0;
       if (row.success) {
-        totalNum = row.response.data.rightNum + row.response.data.faultNum;
+        totalNum = parseInt(row.response.data.rightNum) + parseInt(row.response.data.faultNum);
       }
       if (row.response.status === 10000 && totalNum === 0) {
         return "0.00%";
       }
       if (totalNum) {
         let rate =
-          ((row.response.data.faultNum / totalNum) * 100).toFixed(2) + "%";
+          ((parseInt(row.response.data.faultNum) / totalNum) * 100).toFixed(2) + "%";
         return rate;
       } else {
         return "";
