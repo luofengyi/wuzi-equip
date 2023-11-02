@@ -41,10 +41,10 @@
               placeholder="请选择规则长度(必填)"
             >
                 <el-option
-                  v-for="item in ruleLengths"
-                  :key="item.value"
-                  :label="item.label"
-                  :value="item.value"
+                  v-for="item in lenOptions(3, 15)"
+                  :key="item"
+                  :label="item"
+                  :value="item"
                 >
                 </el-option>
             </el-select>
@@ -113,22 +113,22 @@
             placeholder="请选择规则长度"
           >
             <el-option
-              v-for="item in lengthOptions"
-              :key="item.value"
-              :label="item.label"
-              :value="item.value"
+              v-for="item in lenOptions(3, 11)"
+              :key="item"
+              :label="item"
+              :value="item"
             >
             </el-option>
           </el-select>
         </el-form-item>
         <el-form-item>
-            <el-button type="primary" @click="queryRules()">查看当前规则</el-button>
+          <el-button type="primary" @click="queryRules()">查看当前规则</el-button>
         </el-form-item>
         <el-form-item>
-            <el-button type="primary" @click="changeState()" :disabled="!isAdmin">改变选中规则状态</el-button>
+          <el-button type="primary" @click="changeState()" :disabled="!isAdmin">改变选中规则状态</el-button>
         </el-form-item>
         <el-form-item>
-            <el-button type="primary" @click="deleteRule()" :disabled="!isAdmin">删除选中规则</el-button>
+          <el-button type="primary" @click="deleteRule()" :disabled="!isAdmin">删除选中规则</el-button>
         </el-form-item>
       </el-form>
     </div>
@@ -140,7 +140,7 @@
         :data="tableData.slice((currentPage-1)*pageSize,currentPage*pageSize)"
         highlight-current-row
         size="medium"
-        @selection-change="handleSelectionChange"
+        @selection-change="selectChange"
       >
         <el-table-column type="selection" max-width="50px" align="center"> </el-table-column>
         <el-table-column
@@ -259,78 +259,10 @@ export default {
         value: '1',
         label: '生效'
       }],
-      lengthOptions:[{
-        value: '3',
-        label: '3'
-      }, {
-        value: '4',
-        label: '4'
-      },{
-        value: '5',
-        label: '5'
-      }, {
-        value: '6',
-        label: '6'
-      },{
-        value: '7',
-        label: '7'
-      }, {
-        value: '8',
-        label: '8'
-      },{
-        value: '9',
-        label: '9'
-      }, {
-        value: '10',
-        label: '10'
-      }, {
-        value: '11',
-        label: '11'
-      }],
-      ruleLengths:[{
-        value: '3',
-        label: '3'
-      }, {
-        value: '4',
-        label: '4'
-      },{
-        value: '5',
-        label: '5'
-      }, {
-        value: '6',
-        label: '6'
-      },{
-        value: '7',
-        label: '7'
-      }, {
-        value: '8',
-        label: '8'
-      },{
-        value: '9',
-        label: '9'
-      }, {
-        value: '10',
-        label: '10'
-      },{
-        value: '11',
-        label: '11'
-      }, {
-        value: '12',
-        label: '12'
-      },{
-        value: '13',
-        label: '13'
-      }, {
-        value: '14',
-        label: '14'
-      },{
-        value: '15',
-        label: '15'
-      }],
       // 当前所有规则
       allRules:'',
       pageSize:15, //分页器每页显示的数量
-      selectedRows:'',  //选中的需要改变规则状态的数据
+      selectedRows: [],  //选中的需要改变规则状态的数据
       passwordVisible: true,
     };
   },
@@ -473,10 +405,13 @@ export default {
             this.$message.error(data.msg);
         }
     },
+    lenOptions(start, end){
+      return Array.from({length:end-start+1}, (_, i)=>(start+i).toString());
+    },
     // 选中状态改变
-    handleSelectionChange(val) {
-      console.log("选中的数据", val);
-      this.selectedRows = val;
+    selectChange(selection) {
+      this.selectedRows = selection;
+      // console.log("选中的数据", this.selectedRows);
     },
     // 改变规则状态
     async changeState(){
@@ -491,10 +426,6 @@ export default {
             }
             params[index] = selectData;
       }
-      // console.log("更改后的数据：",params);
-      // 再更改state为数字，做为接口参数更改数据库state
-      // const changes = this.chChangeNum(params);
-      // console.log("转换后的数据：",changes);
       for (let index = 0; index < params.length; index++) {
         const element = params[index];
         if(element.state==='生效') element.state = 1;
@@ -508,19 +439,23 @@ export default {
     },
     // 删除规则
     async deleteRule(){
-      for (let index = 0; index < this.selectedRows.length; index++) {
-        var selectData = this.selectedRows[index];
-        if(selectData.state==='生效') selectData.state = 1
-          else selectData.state = 0
-        const data = await deleteConfig(selectData);
-        console.log("删除规则返回数据：",data);
-        if (index == this.selectedRows.length-1) {
-          this.queryRules(); //更新规则列表数据
-          if (data.data != null) {
-              this.$message.success(data.data);
-            }else{
-              this.$message.error(data.msg);
-            }
+      if (this.selectedRows.length===0) {
+        this.$message.error("请勾选要删除的规则");
+      } else {
+        for (let index = 0; index < this.selectedRows.length; index++) {
+          var selectData = this.selectedRows[index];
+          if(selectData.state==='生效') selectData.state = 1
+            else selectData.state = 0
+          const data = await deleteConfig(selectData);
+          console.log("删除规则返回数据：",data);
+          if (index == this.selectedRows.length-1) {
+            this.queryRules(); //更新规则列表数据
+            if (data.data != null) {
+                this.$message.success(data.data);
+              }else{
+                this.$message.error(data.msg);
+              }
+          }
         }
       }
     },
