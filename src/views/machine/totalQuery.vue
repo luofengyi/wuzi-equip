@@ -206,10 +206,10 @@ export default {
     },
     // 表格数据列文本修饰
     handleFormatter(row,column){
-      // console.log('///',row,column);
+      // console.log('///',row,column.property);
       if (column.property==="codeNum") {
         // 计算提取编码数
-        return row.rightNum + row.faultNum;
+        return parseInt(row.rightNum) + parseInt(row.faultNum);
       } else if (column.property==="fileSize") {
         // 计算文件大小
         let res = "";
@@ -219,6 +219,28 @@ export default {
           res = (row.fileSize / 1024 / 1024).toFixed(2) + "MB";
         }
         return res;
+      } else if (column.property==="fac") {
+        // 电厂
+        let factory;
+        if (row.factory == "Q1") {
+          factory = "秦一厂";
+        } else if (row.factory == "Q2"){
+          factory = "秦二厂";
+        } else if (row.factory == "Q3"){
+          factory = "秦三厂";
+        } else if(row.factory == "FJS"){
+          factory = "方家山厂";
+        }
+        return factory;
+      }else if (column.property==="faultRate") {
+        // 计算疑似占比
+        let faultRate;
+        if(parseInt(row.rightNum) + parseInt(row.faultNum)){
+          faultRate = parseInt(row.faultNum)/(parseInt(row.rightNum) + parseInt(row.faultNum))*100 + "%";
+        } else {
+          faultRate = "NaN%"
+        }
+        return faultRate;
       } else {
         return row[column.property];
       }
