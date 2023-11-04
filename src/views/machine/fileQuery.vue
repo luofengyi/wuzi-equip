@@ -130,13 +130,13 @@ export default {
         minWidth:'15%',
       },{
         label:'文件名',
-        prop:'file_name',
+        prop:'fileName',
         minWidth:'30%',
-      },{
+      },/* {
         label:'文件编码',
         prop:'file_num',
         minWidth:'15%',
-      },{
+      }, */{
         label:'出现次数',
         prop:'times',
         minWidth:'10%',
@@ -415,10 +415,10 @@ export default {
       } else if (column.property==="fileSize") {
         // 计算文件大小
         let res = "";
-        if (row.file_size < 1000000) {
-          res = (row.file_size / 1024).toFixed(0) + "KB";
+        if (row.fileSize < 1000000) {
+          res = (row.fileSize / 1024).toFixed(0) + "KB";
         } else {
-          res = (row.file_size / 1024 / 1024).toFixed(2) + "MB";
+          res = (row.fileSize / 1024 / 1024).toFixed(2) + "MB";
         }
         return res;
       } else {
