@@ -21,7 +21,7 @@
     <!--解析-->
     <!--标记-->
     <div>
-    <el-carousel trigger="click" height="800px" :autoplay="false">
+    <el-carousel trigger="click" height="800px" :autoplay="false" :loop="false">
       <el-carousel-item v-for="item in 3" :key="item">
           <preAnalyse v-if="item===1"/>
           <Analysing v-if="item===2"/>
@@ -77,9 +77,6 @@ export default {
         this.$message.error("密码错误请重试！");
       }
     },
-    handleClick(tab, event) {
-        //console.log(tab, event);
-    }
   },
 };
 </script>

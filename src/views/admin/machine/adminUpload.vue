@@ -155,10 +155,10 @@ export default {
       password: "WUZI@nuclear2022",
       uploadDisable: false,
       directory: false, // 是否支持上传文件夹
-      postAction: "/upload/MultiPartupload",
+      postAction: "/equip/upload/multi",
+      uploadAuto: false, // 是否自动上传
       sysType:'Q1',
-      sysTypeOptions:sysOptions,
-      postAction: "/upload/MultiPartupload",
+      sysTypeOptions:sysOptions,   
       tableData1: [],
       tableData2: [],
       selection: [], // 选中的文件名数组

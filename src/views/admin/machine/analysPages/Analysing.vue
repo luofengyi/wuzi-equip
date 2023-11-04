@@ -33,7 +33,7 @@
         </el-button>
     </div>
     <div class="progress-box">
-      <!-- <el-progress
+      <el-progress
         :text-inside="true"
         :stroke-width="15"
         :percentage="anaPercent"
@@ -41,7 +41,7 @@
         style="width: 70%"
         color="#5fb878"
       >
-      </el-progress> -->
+      </el-progress>
       <div class="desc">
         共 <a v-text="anaTotal" /> 个文件 &nbsp;&nbsp;&nbsp;已执行
         <a v-text="anaProgress" /> 个文件
@@ -71,21 +71,6 @@
             align="center"
           ></el-table-column>
           
-          <el-table-column
-            label="当前状态"
-            min-width="10%"
-            align="center"
-          >
-            <!-- <template slot-scope="scope">
-              <span v-if="scope.row.response.success == true">解析成功</span>
-              <span v-else-if="scope.row.response.success == false && scope.row.success">解析失败</span>
-              <span v-else-if="scope.row.status == 10000">上传成功</span>
-              <span v-else-if="scope.row.success">上传成功</span>
-              <span v-else-if="$refs.upload.active === true && scope.row.progress == '0.00'">准备上传</span>
-              <span v-else-if="scope.row.active">上传中...</span>
-              <span v-else>未上传</span>
-            </template> -->
-          </el-table-column>
           <el-table-column
             label="操作"
             min-width="30%"

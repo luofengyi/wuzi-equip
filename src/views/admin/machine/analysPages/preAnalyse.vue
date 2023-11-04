@@ -22,7 +22,7 @@
           size="small"
           style="margin-left: 20px"
           :disabled=uploadDisable
-          @click="onPreAna"
+          @click="onPreAna()"
           :class="{btn_disabled:uploadDisable}"
         >
           开始执行
@@ -38,7 +38,7 @@
       </div>
 
       <div class="progress-box">
-        <!-- <el-progress
+        <el-progress
           :text-inside="true"
           :stroke-width="15"
           :percentage="prePercent"
@@ -46,7 +46,7 @@
           style="width: 70%;"
           color="#5fb878"
         >
-        </el-progress> -->
+        </el-progress>
         <div class="desc">
           共 <a v-text="preTotal" /> 个文件 &nbsp;&nbsp;&nbsp;已执行&nbsp;&nbsp;
           <a v-text="preProgress" />&nbsp;&nbsp; 个文件
@@ -61,7 +61,20 @@
           max-height="660"
           size="medium"
           empty-text="暂无文件解析"
+          @selection-change="selectChange"
         >
+          <el-table-column 
+          type="selection" 
+          max-width="50px" 
+          align="center">
+          </el-table-column>
+          <el-table-column
+            :formatter="fileFac"
+            label="电厂"
+            min-width="10%"
+            align="center"
+            show-overflow-tooltip
+          ></el-table-column>
           <el-table-column
             :formatter="fileName"
             label="文件名"
@@ -76,21 +89,6 @@
             align="center"
           ></el-table-column>
 
-          <el-table-column
-            label="当前状态"
-            min-width="10%"
-            align="center"
-          >
-            <!-- <template slot-scope="scope">
-              <span v-if="scope.row.response.success == true">解析成功</span>
-              <span v-else-if="scope.row.response.success == false && scope.row.success">解析失败</span>
-              <span v-else-if="scope.row.status == 10000">上传成功</span>
-              <span v-else-if="scope.row.success">上传成功</span>
-              <span v-else-if="$refs.upload.active === true && scope.row.progress == '0.00'">准备上传</span>
-              <span v-else-if="scope.row.active">上传中...</span>
-              <span v-else>未上传</span>
-            </template> -->
-          </el-table-column>
           <el-table-column
             label="操作"
             min-width="30%"
@@ -144,7 +142,8 @@
 
 <script>
 import {
-  reqAnalyseFiles
+  reqAnalyseFiles,
+  excutePreProcess,
 } from "@/api/machine";
 export default {
   data() {
@@ -165,6 +164,9 @@ export default {
       passwordVisible: true,
       password: "WUZI@nuclear2022",
       uploadDisable: false,
+      selectedRows:[],
+      selectTrNum:[],
+      selectedRowsId:[]
     }
   },
   created() {
@@ -174,12 +176,13 @@ export default {
   methods: {
     //执行预解析
     async onPreAna() {
-      this.preProgress = 0;
+      
       let req = {
-        flag: this.preflag,
+        "fileInfoId": this.selectedRowsId,
       };
+      console.log("req",req);
       try {
-        this.preMount();
+        // this.preMount();
         let res = await excutePreProcess(req);
         console.log("pre", res);
         if (res.status === 10003) {
@@ -188,29 +191,79 @@ export default {
           })
         }
       } catch (err) {
-        this.preDestroy();
+        // this.preDestroy();
         console.log("获取数据失败", err);
       }
-    },
+    }, 
+    /* async onPreAna() {
+      this.preProgress = 0;
+      let req = {
+        flag: this.preflag,
+      };
+      try {
+        // this.preMount();
+        let res = await excutePreProcess(req);
+        console.log("pre", res);
+        if (res.status === 10003) {
+          this.$message({
+            message: res.msg,
+          })
+        }
+      } catch (err) {
+        // this.preDestroy();
+        console.log("获取数据失败", err);
+      }
+    }, */
     //预解析定时器
-    preMount() {
+    /* preMount() {
       this.preTimer = setInterval(this.getPreAnaProcess, 100);
       // this.getPreAnaProcess();
-    },
+    }, */
     //预解析摧毁器
-    preDestroy() {
+    /* preDestroy() {
       clearInterval(this.preTimer);
+    }, */
+    // 选中状态改变
+    selectChange(selection) {
+      this.selectedRows = selection;
+      console.log("选中的数据", this.selectedRows);
+      for(let i=0;i<this.selectedRows.length;i++){
+        if(this.selectedRows[i].id){
+          this.selectedRowsId.push(this.selectedRows[i].id);
+        }
+        
+      }
+     
+      this.selectedRowsId=[];
+    },
+    // 电厂名格式化
+    fileFac(row, column){
+      // console.log(row.fileFac,"sdwad",row);
+      let factory = "";
+      if(row.fileFac){
+        if(row.fileFac=="Q1"){
+          factory = "秦一厂"
+        } else if(row.fileFac=="Q2"){
+          factory = "秦二厂"
+        } else if(row.fileFac=="Q3"){
+          factory = "秦三厂"
+        } else if(row.fileFac=="FJS"){
+          factory = "方家山厂"
+        }
+      }
+      return factory;
     },
     // 文件名格式化
     fileName(row, column) {
       // console.log(row,"row",row.fileName);
       if (row.fileName) {
-      let name = row.fileName;
+        return row.fileName;
+      }
+      let name = row.name;
       let leftIndex = name.lastIndexOf("/");
       let rightIndex = name.lastIndexOf(".");
       name = name.substring(leftIndex + 1, rightIndex);
       return name;
-    }
     },
     // 文件大小格式化
     fileSize(row, column) {
@@ -223,7 +276,7 @@ export default {
       return res;
     },
     //获取预解析进度
-    async getPreAnaProcess() {
+    /* async getPreAnaProcess() {
       // console.log("定时程序在执行");
       let res = await queryPreProcess();
       if (res.status === 10000) {
@@ -241,7 +294,7 @@ export default {
       } else {
         console.log("获取进度失败");
       }
-    },
+    }, */
     // 选择不同操作类型的数据
     async handlePreAnalys() {
       // console.log(this.preflag,"////");

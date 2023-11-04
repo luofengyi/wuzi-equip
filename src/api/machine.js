@@ -165,20 +165,20 @@ export function excuteTestProcess(data) {
 
 // 获取逐步解析的文档
 export function reqAnalyseFiles(status) {
-    return request({ 
-        url: `/equip/query/getFileListByStatus?status=${status}`, 
-        method: 'get' 
+    return request({
+        url: `/equip/query/getFileListByStatus?status=${status}`,
+        method: 'get'
     });
 }
 
 // 启动预解析
 export function excutePreProcess(data) {
     return request({
-        url: '/preAna/MultipreAna',
+        url: '/equip/analys/pre',
         method: 'post',
         params: data,
         headers: {
-            'Content-Type': 'multipart/form-data'
+            "Content-Type": "application/json"
         }
     });
 }
