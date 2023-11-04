@@ -393,7 +393,7 @@ export default {
     // 选中状态改变
     handleSelectionChange(val) {
       console.log("选中的数据", val);
-      this.selection = val.map((item) => item.file_name);
+      this.selection = val.map((item) => item.fileInfoId);
     },
     // 下载操作
     handelDownload(row) {
