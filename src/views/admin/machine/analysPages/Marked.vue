@@ -57,7 +57,13 @@
           max-height="595"
           size="medium"
           empty-text="暂无文件解析"
+          @selection-change="selectChange"
         >
+          <el-table-column 
+          type="selection" 
+          max-width="50px" 
+          align="center">
+          </el-table-column>
           <el-table-column
             :formatter="fileName"
             label="文件名"
@@ -124,7 +130,8 @@
 
 <script>
 import {
-  reqAnalyseFiles
+  reqAnalyseFiles,
+  excuteHighlightProcess
 } from "@/api/machine";
 export default {
   data() {
@@ -146,6 +153,8 @@ export default {
       passwordVisible: true,
       password: "WUZI@nuclear2022",
       uploadDisable: false,
+      selectedRows:[],
+      selectedRowsId:[]
     };
   },
   created() {
@@ -155,19 +164,35 @@ export default {
   methods: {
     //执行标记
     async onHighlight() {
-      let req = {
-        flag: this.hlflag,
-      };
+      // console.log("sdsw",this.selectedRowsId);
       try {
-        this.hlMount();
-        let res = await excuteHighlightProcess(req);
+        // this.hlMount();
+        let res = await excuteHighlightProcess(this.selectedRowsId);
+        console.log("pre", res);
+        if (res.status === 10003) {
+          this.$message({
+            message: res.msg,
+          })
+        }
       } catch (err) {
-        this.hlDestroy();
+        // this.hlDestroy();
         console.log("获取数据失败", err);
       }
     },
+    // 选中状态改变
+    selectChange(selection) {      
+      this.selectedRows = selection;
+      this.selectedRowsId = [];
+      // console.log("选中的数据", this.selectedRows);
+      for(let i=0;i<this.selectedRows.length;i++){
+        if(this.selectedRows[i].id){
+          this.selectedRowsId.push(this.selectedRows[i].id);
+        }       
+      }
+      // console.log("sdw",this.selectedRowsId);
+    },
     //获取标记进度
-    async getHighlightProcess() {
+    /* async getHighlightProcess() {
       let req = {
         flag: this.hlflag,
       };
@@ -204,7 +229,7 @@ export default {
     //标记摧毁器
     hlDestroy() {
       clearInterval(this.hlTimer);
-    },
+    }, */
     // 文件名格式化
     fileName(row, column) {
       if (row.fileName) {

@@ -56,7 +56,13 @@
           max-height="595"
           size="medium"
           empty-text="暂无文件解析"
+          @selection-change="selectChange"
         >
+         <el-table-column 
+          type="selection" 
+          max-width="50px" 
+          align="center">
+          </el-table-column>
           <el-table-column
             :formatter="fileName"
             label="文件名"
@@ -123,7 +129,8 @@
 
 <script>
 import {
-  reqAnalyseFiles
+  reqAnalyseFiles,
+  excuteAnaProcess
 } from "@/api/machine";
 export default {
   data() {
@@ -145,6 +152,8 @@ export default {
       passwordVisible: true,
       password: "WUZI@nuclear2022",
       uploadDisable: false,
+      selectedRowsId:[],
+      selectedRows:[],
     };
   },
   created() {
@@ -154,22 +163,44 @@ export default {
   methods: {
     //执行解析
     async onAna() {
-      this.anaProgress = 0;
+      // console.log("sdsw",this.selectedRowsId);
       let req = {
-        flag: this.anaflag,
+        "fileInfoId": this.selectedRowsId,
       };
+      // console.log(this.selectedRowsId,"req",req);
       try {
         //禁止预解析重复点击
         // this.anaUse = true;
-        this.anaMount();
+        // this.anaMount();
         let res = await excuteAnaProcess(req);
+        console.log("pre", res);
+        if (res.status === 10003) {
+          this.$message({
+            message: res.msg,
+            type:'success'
+          })
+        }
       } catch (err) {
-        this.anaDestroy();
+        // this.anaDestroy();
         console.log("获取数据失败", err);
       }
     },
+    // 选中状态改变
+    selectChange(selection) {      
+      this.selectedRows = selection;
+      this.selectedRowsId = [];
+      // console.log("选中的数据", this.selectedRows);
+      for(let i=0;i<this.selectedRows.length;i++){
+        if(this.selectedRows[i].id){
+          this.selectedRowsId.push(this.selectedRows[i].id);
+        }       
+      }
+      // console.log("sdw",this.selectedRowsId);
+    },  
+      
+    
     //获取解析进度
-    async getAnaProcess() {
+    /* async getAnaProcess() {
       // console.log("定时程序在执行");
       let res = await queryAnaProcess();
       if (res.status === 10000) {
@@ -197,7 +228,7 @@ export default {
     //解析摧毁器
     anaDestroy() {
       clearInterval(this.anaTimer);
-    },
+    }, */
     // 文件名格式化
     fileName(row, column) {
       if (row.fileName) {

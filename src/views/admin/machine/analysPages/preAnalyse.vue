@@ -165,22 +165,21 @@ export default {
       password: "WUZI@nuclear2022",
       uploadDisable: false,
       selectedRows:[],
-      selectTrNum:[],
       selectedRowsId:[]
     }
   },
   created() {
-    // 初始化正则规则表格
+    // 初始化预编码表格
     this.handlePreAnalys();
   },
   methods: {
     //执行预解析
     async onPreAna() {
-      
+      console.log("sdsw",this.selectedRowsId);
       let req = {
         "fileInfoId": this.selectedRowsId,
       };
-      console.log("req",req);
+      // console.log(this.selectedRowsId,"req",req);
       try {
         // this.preMount();
         let res = await excutePreProcess(req);
@@ -224,17 +223,16 @@ export default {
       clearInterval(this.preTimer);
     }, */
     // 选中状态改变
-    selectChange(selection) {
+    selectChange(selection) {      
       this.selectedRows = selection;
-      console.log("选中的数据", this.selectedRows);
+      this.selectedRowsId = [];
+      // console.log("选中的数据", this.selectedRows);
       for(let i=0;i<this.selectedRows.length;i++){
         if(this.selectedRows[i].id){
           this.selectedRowsId.push(this.selectedRows[i].id);
-        }
-        
-      }
-     
-      this.selectedRowsId=[];
+        }       
+      }     
+      // console.log("sdw",this.selectedRowsId);
     },
     // 电厂名格式化
     fileFac(row, column){

@@ -176,7 +176,7 @@ export function excutePreProcess(data) {
     return request({
         url: '/equip/analys/pre',
         method: 'post',
-        params: data,
+        data: data,
         headers: {
             "Content-Type": "application/json"
         }
@@ -194,9 +194,12 @@ export function queryPreProcess() {
 // 启动解析
 export function excuteAnaProcess(data) {
     return request({
-        url: '/Analys/MultiAna',
+        url: '/equip/analys/accurate',
         method: 'post',
-        params: data,
+        data: data,
+        headers: {
+            "Content-Type": "application/json"
+        }
     });
 }
 
@@ -211,9 +214,12 @@ export function queryAnaProcess() {
 // 启动标记
 export function excuteHighlightProcess(data) {
     return request({
-        url: '/highlight/MultiHighlight',
+        url: '/equip/highlight/multi',
         method: 'post',
         params: data,
+        headers: {
+            "Content-Type": "multipart/form-data"
+        }
     });
 }
 
