@@ -168,9 +168,9 @@ export default {
       selectedRowsId:[]
     }
   },
-  created() {
+  mounted() {
     // 初始化预编码表格
-    this.handlePreAnalys();
+   this.handlePreAnalys();
   },
   methods: {
     //执行预解析
@@ -182,17 +182,19 @@ export default {
       // console.log(this.selectedRowsId,"req",req);
       try {
         // this.preMount();
-        let res = await excutePreProcess(req);
-        console.log("pre", res);
+        await excutePreProcess(req);
+        await this.handlePreAnalys();
+        /* console.log("pre", res);
         if (res.status === 10003) {
           this.$message({
             message: res.msg,
           })
-        }
+        } */
       } catch (err) {
         // this.preDestroy();
         console.log("获取数据失败", err);
       }
+      // await this.handlePreAnalys();
     }, 
     /* async onPreAna() {
       this.preProgress = 0;
@@ -231,8 +233,9 @@ export default {
         if(this.selectedRows[i].id){
           this.selectedRowsId.push(this.selectedRows[i].id);
         }       
-      }     
-      // console.log("sdw",this.selectedRowsId);
+      }
+      // console.log("选中的数据", this.selectedRows);    
+      // console.log("选中的数据的id",this.selectedRowsId);
     },
     // 电厂名格式化
     fileFac(row, column){

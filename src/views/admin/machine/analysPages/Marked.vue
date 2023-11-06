@@ -157,7 +157,7 @@ export default {
       selectedRowsId:[]
     };
   },
-  created() {
+  mounted() {
     // 初始化正则规则表格
     this.handlePreAnalys();
   },
@@ -167,13 +167,14 @@ export default {
       // console.log("sdsw",this.selectedRowsId);
       try {
         // this.hlMount();
-        let res = await excuteHighlightProcess(this.selectedRowsId);
-        console.log("pre", res);
+        await excuteHighlightProcess(this.selectedRowsId);
+        await this.handlePreAnalys();
+        /* console.log("pre", res);
         if (res.status === 10003) {
           this.$message({
             message: res.msg,
           })
-        }
+        } */
       } catch (err) {
         // this.hlDestroy();
         console.log("获取数据失败", err);

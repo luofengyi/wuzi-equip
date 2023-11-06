@@ -156,7 +156,7 @@ export default {
       selectedRows:[],
     };
   },
-  created() {
+  mounted() {
     // 初始化正则规则表格
     this.handlePreAnalys();
   },
@@ -172,14 +172,14 @@ export default {
         //禁止预解析重复点击
         // this.anaUse = true;
         // this.anaMount();
-        let res = await excuteAnaProcess(req);
-        console.log("pre", res);
+        await excuteAnaProcess(req);
+        await this.handlePreAnalys();
+        /* console.log("pre", res);
         if (res.status === 10003) {
           this.$message({
             message: res.msg,
-            type:'success'
           })
-        }
+        } */
       } catch (err) {
         // this.anaDestroy();
         console.log("获取数据失败", err);

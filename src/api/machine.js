@@ -216,10 +216,7 @@ export function excuteHighlightProcess(data) {
     return request({
         url: '/equip/highlight/multi',
         method: 'post',
-        params: data,
-        headers: {
-            "Content-Type": "multipart/form-data"
-        }
+        data: data,
     });
 }
 
