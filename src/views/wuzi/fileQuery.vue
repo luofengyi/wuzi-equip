@@ -160,7 +160,7 @@ import {
   createTable2,
   getHighlightUrl,
 } from "@/api/wuzi";
-
+import axios from 'axios';
 export default {
   data() {
     return {
@@ -239,6 +239,7 @@ export default {
       count: 0,
       currentPage: 1,
       pageSize: 15,
+      selectedName:0,
     };
   },
   components: {},
@@ -272,6 +273,37 @@ export default {
       } else {
         this.$message.error("请输入物资编码");
       }
+    },
+    async downloadFile(action) {
+      axios.get(`http://119.91.200.89:8081/highlight/downLoad`, {
+        responseType: 'blob', // 设置响应类型为 blob
+        headers: {
+          // 'Content-Type': 'application/x-www-form-urlencoded',application/octet-stream
+          'Accept': '*/*'
+        },
+        params: {
+          fileName: this.selectedName
+        }
+      }).then(response => {
+        console.log(response, "res");
+        const blob = new Blob([response.data]); // 创建 Blob 对象
+        const url = window.URL.createObjectURL(blob); // 创建 URL 对象
+        const link = document.createElement('a'); // 创建 a 标签对象
+        link.href = url; // 将 Blob 对象赋值给 a 标签的 href 属性
+        link.download = this.getFileName(response.headers['content-disposition']); // 获取文件名，并赋值给 a 标签的 download 属性
+        document.body.appendChild(link);
+        link.click(); // 模拟点击 a 标签进行下载
+        window.URL.revokeObjectURL(link.href) //释放url
+        document.body.removeChild(link) //释放标签
+
+      }).catch(error => {
+        console.error(error);
+      });
+    },
+    getFileName(contentDisposition) {
+      const startIndex = contentDisposition.indexOf('filename=') + 9;
+      const endIndex = contentDisposition.length;
+      return decodeURIComponent(contentDisposition.substring(startIndex, endIndex));
     },
     // 获取并查看表格1的数据
     async getData1(action) {
@@ -423,35 +455,15 @@ export default {
         this.$message.error("请选择文件");
       }
     },
-    // 下载标注文件
-    async downloadFile(action) {
-      // 判断是否选中文件
-      if (this.selection.length) {
-        try {
-          // 获取标注文件
-          const data = await getHighlightUrl(this.selection);
-
-          if (data.status == 10000) {
-            for (const i in data.data) {
-              if (data.data[i]) {
-                window.open(data.data[i]);
-              }
-            }
-          } else {
-            this.$message.error("预览标注文件失败");
-            throw new Error("预览标注文件失败");
-          }
-        } catch (err) {
-          console.log("预览标注文件失败", err);
-        }
-      } else {
-        this.$message.error("请选择文件");
-      }
-    },
+  
     // 选中状态改变
     handleSelectionChange(val) {
       console.log("选中的数据", val);
       this.selection = val.map((item) => item.file_name);
+      if(val.length===1){
+        this.selectedName =  this.selection[0];
+      }
+      console.log(val[0],"awdwx",this.selectedName);
     },
     // 下载操作
     handelDownload(row) {

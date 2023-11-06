@@ -238,6 +238,7 @@ export default {
       count: 0,
       currentPage: 1,
       pageSize: 15,
+      selectedId:0,
     };
   },
   methods: {
@@ -410,7 +411,7 @@ export default {
           'Accept': '*/*'
         },
         params: {
-          fileInfoId: 278
+          fileInfoId: this.selectedId
         }
       }).then(response => {
         console.log(response, "res");
@@ -437,6 +438,10 @@ export default {
     handleSelectionChange(val) {
       console.log("选中的数据", val);
       this.selection = val.map((item) => item.fileInfoId);
+      if(val.length===1){
+        this.selectedId = this.selection[0];
+      }
+      // console.log(val.fileInfoId,"awdwx",this.selectedId);
     },
     // 下载操作
     handelDownload(row) {
