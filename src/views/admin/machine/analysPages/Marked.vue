@@ -2,9 +2,15 @@
   <!--标记-->
   <div class="box">
     <!-- 选择工厂 -->
-    <el-header class="header" height="40px">文件标记</el-header>
+    <el-header
+      class="header"
+      height="40px"
+    >文件标记</el-header>
     <div>
-      <el-radio-group v-model="hlflag" @change="handlePreAnalys()">
+      <el-radio-group
+        v-model="hlflag"
+        @change="handlePreAnalys()"
+      >
         <el-radio
           v-for="(flag, index) in hlflags"
           :label="flag.value"
@@ -25,13 +31,13 @@
         开始执行
       </el-button>
       <el-button
-          type="primary"
-          size="small"
-          style="margin-left: 20px"
-          @click="passwordVisible = true"
-        >
-          授权
-        </el-button>
+        type="primary"
+        size="small"
+        style="margin-left: 20px"
+        @click="passwordVisible = true"
+      >
+        授权
+      </el-button>
     </div>
     <div class="progress-box">
       <el-progress
@@ -50,40 +56,48 @@
     </div>
     <!-- 表格 展示数据-->
     <div class="table-container">
-        <el-table
-          class="table"
-          :data="files"
-          highlight-current-row
-          max-height="595"
-          size="medium"
-          empty-text="暂无文件解析"
-          @selection-change="selectChange"
+      <el-table
+        class="table"
+        :data="files"
+        highlight-current-row
+        max-height="595"
+        size="medium"
+        empty-text="暂无文件解析"
+        @selection-change="selectChange"
+      >
+        <el-table-column
+          type="selection"
+          max-width="50px"
+          align="center"
         >
-          <el-table-column 
-          type="selection" 
-          max-width="50px" 
-          align="center">
-          </el-table-column>
-          <el-table-column
-            :formatter="fileName"
-            label="文件名"
-            min-width="30%"
-            align="center"
-            show-overflow-tooltip
-          ></el-table-column>
-          <el-table-column
-            label="文件大小"
-            min-width="10%"
-            :formatter="fileSize"
-            align="center"
-          ></el-table-column>
-          
-          <el-table-column
-            label="操作"
-            min-width="30%"
-            align="center"
-          >
-            <!-- <template slot-scope="scope">
+        </el-table-column>
+        <el-table-column
+          :formatter="fileFac"
+          label="电厂"
+          min-width="10%"
+          align="center"
+          show-overflow-tooltip
+        ></el-table-column>
+        <el-table-column
+          :formatter="fileName"
+          label="文件名"
+          min-width="30%"
+          align="center"
+          show-overflow-tooltip
+        ></el-table-column>
+        <el-table-column
+          label="文件大小"
+          min-width="10%"
+          :formatter="fileSize"
+          align="center"
+        ></el-table-column>
+
+        <el-table-column
+          label="操作"
+          min-width="30%"
+          align="center"
+        >
+          <!-- <template slot-scope="scope">
               <el-button
                 v-if="scope.row.active"
                 type="warning"
@@ -122,8 +136,8 @@
                 @click="openInfoTable(scope.row.response.fileName)"
               >查看</el-button>
             </template> -->
-          </el-table-column>
-        </el-table>
+        </el-table-column>
+      </el-table>
     </div>
   </div>
 </template>
@@ -136,7 +150,7 @@ import {
 export default {
   data() {
     return {
-      files:[],
+      files: [],
       hlflags: [
         { name: "选择未标记文件", value: 0 },
         { name: "选择已标记文件", value: 1 },
@@ -153,8 +167,23 @@ export default {
       passwordVisible: true,
       password: "WUZI@nuclear2022",
       uploadDisable: false,
-      selectedRows:[],
-      selectedRowsId:[]
+      selectedRows: [],
+      selectedRowsId: [],
+      sysOptions: [
+        {
+          value: "Q1",
+          label: "秦一厂"
+        },
+        {
+          value: "Q2",
+          label: "秦二厂"
+        }, {
+          value: "Q3",
+          label: "秦三厂"
+        }, {
+          value: "FJS",
+          label: "方家山厂"
+        }],
     };
   },
   mounted() {
@@ -181,14 +210,13 @@ export default {
       }
     },
     // 选中状态改变
-    selectChange(selection) {      
-      this.selectedRows = selection;
+    selectChange(selection) {
       this.selectedRowsId = [];
       // console.log("选中的数据", this.selectedRows);
-      for(let i=0;i<this.selectedRows.length;i++){
-        if(this.selectedRows[i].id){
-          this.selectedRowsId.push(this.selectedRows[i].id);
-        }       
+      for (let i = 0; i < selection.length; i++) {
+        if (selection[i].id) {
+          this.selectedRowsId.push(selection[i].id);
+        }
       }
       // console.log("sdw",this.selectedRowsId);
     },
@@ -231,6 +259,15 @@ export default {
     hlDestroy() {
       clearInterval(this.hlTimer);
     }, */
+    // 电厂名格式化
+    fileFac(row, column) {
+      // console.log(row.fileFac,"sdwad",row);
+      let option = this.sysOptions.find(function (option) {
+        return option.value === row.fileFac;
+      });
+      // console.log(this.sysOptions,"adwd",option.label);
+      return option ? option.label : '';
+    },
     // 文件名格式化
     fileName(row, column) {
       if (row.fileName) {
@@ -254,6 +291,7 @@ export default {
     },
     // 选择不同操作类型的数据
     async handlePreAnalys() {
+      console.log("标记");
       let data;
       try {
         if (this.hlflag === 0) {
@@ -273,7 +311,7 @@ export default {
           }
           // console.log("表格数据", list);
           this.files = list;
-          this.selectionAll = list.map((item) => item.file_name);
+          this.selectionAll = list.map((item) => item.fileName);
           this.count = list.length;
         } else {
           throw new Error("获取数据失败");
@@ -334,5 +372,4 @@ export default {
     margin-bottom: 10px;
   }
 }
-
 </style>

@@ -8,7 +8,10 @@
         height="40px"
       >预解析</p>
       <div>
-        <el-radio-group v-model="preflag"  @change="handlePreAnalys()">
+        <el-radio-group
+          v-model="preflag"
+          @change="handlePreAnalys()"
+        >
           <el-radio
             v-for="(flag, index) in preflags"
             :label="flag.value"
@@ -63,10 +66,10 @@
           empty-text="暂无文件解析"
           @selection-change="selectChange"
         >
-          <el-table-column 
-          type="selection" 
-          max-width="50px" 
-          align="center">
+          <el-table-column
+            type="selection"
+            max-width="50px"
+            align="center">
           </el-table-column>
           <el-table-column
             :formatter="fileFac"
@@ -164,18 +167,32 @@ export default {
       passwordVisible: true,
       password: "WUZI@nuclear2022",
       uploadDisable: false,
-      selectedRows:[],
-      selectedRowsId:[]
+      selectedRowsId: [],
+      sysOptions: [
+        {
+          value: "Q1",
+          label: "秦一厂"
+        },
+        {
+          value: "Q2",
+          label: "秦二厂"
+        }, {
+          value: "Q3",
+          label: "秦三厂"
+        }, {
+          value: "FJS",
+          label: "方家山厂"
+        }],
+
     }
   },
   mounted() {
     // 初始化预编码表格
-   this.handlePreAnalys();
+    this.handlePreAnalys();
   },
   methods: {
     //执行预解析
     async onPreAna() {
-      console.log("sdsw",this.selectedRowsId);
       let req = {
         "fileInfoId": this.selectedRowsId,
       };
@@ -194,8 +211,7 @@ export default {
         // this.preDestroy();
         console.log("获取数据失败", err);
       }
-      // await this.handlePreAnalys();
-    }, 
+    },
     /* async onPreAna() {
       this.preProgress = 0;
       let req = {
@@ -225,34 +241,25 @@ export default {
       clearInterval(this.preTimer);
     }, */
     // 选中状态改变
-    selectChange(selection) {      
-      this.selectedRows = selection;
+    selectChange(selection) {
       this.selectedRowsId = [];
-      // console.log("选中的数据", this.selectedRows);
-      for(let i=0;i<this.selectedRows.length;i++){
-        if(this.selectedRows[i].id){
-          this.selectedRowsId.push(this.selectedRows[i].id);
-        }       
+      // console.log("选中的数据", selection);
+      for (let i = 0; i < selection.length; i++) {
+        if (selection[i].id) {
+          this.selectedRowsId.push(selection[i].id);
+        }
       }
       // console.log("选中的数据", this.selectedRows);    
       // console.log("选中的数据的id",this.selectedRowsId);
     },
     // 电厂名格式化
-    fileFac(row, column){
+    fileFac(row, column) {
       // console.log(row.fileFac,"sdwad",row);
-      let factory = "";
-      if(row.fileFac){
-        if(row.fileFac=="Q1"){
-          factory = "秦一厂"
-        } else if(row.fileFac=="Q2"){
-          factory = "秦二厂"
-        } else if(row.fileFac=="Q3"){
-          factory = "秦三厂"
-        } else if(row.fileFac=="FJS"){
-          factory = "方家山厂"
-        }
-      }
-      return factory;
+      let option = this.sysOptions.find(function (option) {
+        return option.value === row.fileFac;
+      });
+      // console.log(this.sysOptions,"adwd",option.label);
+      return option ? option.label : '';
     },
     // 文件名格式化
     fileName(row, column) {
@@ -298,7 +305,7 @@ export default {
     }, */
     // 选择不同操作类型的数据
     async handlePreAnalys() {
-      // console.log(this.preflag,"////");
+      console.log("预解析");
       let data;
       try {
         if (this.preflag === 0) {

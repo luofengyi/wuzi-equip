@@ -13,23 +13,35 @@
         show-password
         autofocus
       ></el-input>
-      <span slot="footer" class="dialog-footer">
-        <el-button type="primary" @click="confirmPassword">确 定</el-button>
+      <span
+        slot="footer"
+        class="dialog-footer"
+      >
+        <el-button
+          type="primary"
+          @click="confirmPassword"
+        >确 定</el-button>
       </span>
     </el-dialog>
-    <!--预解析-->  
+    <!--预解析-->
     <!--解析-->
     <!--标记-->
     <div>
-    <el-carousel trigger="click" height="800px" :autoplay="false" :loop="false">
+      <el-carousel
+        trigger="click"
+        height="800px"
+        :autoplay="false"
+        :loop="false"
+        @change="changeItem"
+      >
       <el-carousel-item v-for="item in 3" :key="item">
-          <preAnalyse v-if="item===1"/>
-          <Analysing v-if="item===2"/>
-          <Marked v-if="item===3"/>
+          <preAnalyse ref="pre" v-if="item===1"/>
+          <Analysing ref="analyse" v-if="item===2"/>
+          <Marked ref="mark" v-if="item===3"/>
 
-      </el-carousel-item>
-    </el-carousel>
-  </div>
+        </el-carousel-item>
+      </el-carousel>
+    </div>
   </div>
 </template>
 
@@ -45,16 +57,17 @@ import {
   excuteAnaProcess,
   excutePreProcess,
   excuteHighlightProcess,
+  reqAnalyseFiles
 } from "@/api/machine";
 export default {
   components: { FileUpload, preAnalyse, Analysing, Marked },
   data() {
     return {
-      activeName:0,
+      activeName: 0,
       prePercent: 0,
-      ispreAnalyse:true,
-      isAnalysing:false,
-      isMarked:false,
+      ispreAnalyse: true,
+      isAnalysing: false,
+      isMarked: false,
       // anaUse: false,
       passwordVisible: true,
       password: "WUZI@nuclear2022",
@@ -66,6 +79,13 @@ export default {
   computed: {
     // 计算上传成功数
   },
+  watch:{
+    $route(newVal){
+      if (newVal.fullPath==="/machine/analysStep") {
+        this.$refs['pre'][0].handlePreAnalys(); 
+      }
+    }
+  },
   methods: {
     // 使用密码校验
     confirmPassword() {
@@ -75,6 +95,18 @@ export default {
         this.$message.success("授权成功请使用！");
       } else {
         this.$message.error("密码错误请重试！");
+      }
+    },
+    changeItem(e) {
+      // console.log(e)
+      if (e === 0) {
+        this.$refs['pre'][0].handlePreAnalys();
+      }
+      if (e === 1) {
+        this.$refs['analyse'][0].handlePreAnalys();
+      }
+      if (e === 2) {
+        this.$refs['mark'][0].handlePreAnalys();
       }
     },
   },

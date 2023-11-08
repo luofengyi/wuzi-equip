@@ -379,6 +379,7 @@ export default {
               state:1,
             }
             const data = await addRule(params);
+            await this.initRules();
             console.log("添加规则返回结果:", data);
             // 重启规则系统生效
             // const restartIfo = await restartSystem();
@@ -443,9 +444,12 @@ export default {
       } else {
         for (let index = 0; index < this.selectedRows.length; index++) {
           var selectData = this.selectedRows[index];
+          let req ={
+            id:selectData.id
+          }
           if(selectData.state==='生效') selectData.state = 1
             else selectData.state = 0
-          const data = await deleteConfig(selectData);
+          const data = await deleteConfig(req);
           console.log("删除规则返回数据：",data);
           if (index == this.selectedRows.length-1) {
             this.queryRules(); //更新规则列表数据
@@ -457,6 +461,7 @@ export default {
           }
         }
       }
+      await this.initRules();
     },
     
     // 使用密码校验

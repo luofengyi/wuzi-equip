@@ -166,8 +166,9 @@ export function excuteTestProcess(data) {
 // 获取逐步解析的文档
 export function reqAnalyseFiles(status) {
     return request({
-        url: `/equip/query/getFileListByStatus?status=${status}`,
-        method: 'get'
+        url: `/equip/query/getFileListByStatus`,
+        method: 'get',
+        data:status
     });
 }
 
