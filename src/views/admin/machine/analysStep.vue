@@ -23,7 +23,7 @@
     <div>
     <el-carousel trigger="click" height="800px" :autoplay="false" :loop="false">
       <el-carousel-item v-for="item in 3" :key="item">
-          <preAnalyse v-if="item===1"/>
+          <preAnalyse ref="pre" v-if="item===1"/>
           <Analysing v-if="item===2"/>
           <Marked v-if="item===3"/>
 
@@ -65,6 +65,13 @@ export default {
   },
   computed: {
     // 计算上传成功数
+  },
+  watch:{
+    $route(newVal){
+      if (newVal.fullPath==="/machine/analysStep") {
+        this.$refs['pre'][0].handlePreAnalys(); 
+      }
+    }
   },
   methods: {
     // 使用密码校验
