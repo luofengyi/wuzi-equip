@@ -148,6 +148,7 @@ import {
   excuteHighlightProcess,
   queryHighlightProcess
 } from "@/api/machine";
+import {sysOptions} from "@/constant/machine"
 export default {
   data() {
     return {
@@ -171,21 +172,6 @@ export default {
       selectedRows: [],
       selectedRowsId: [],
       storedIds:[],
-      sysOptions: [
-        {
-          value: "Q1",
-          label: "秦一厂"
-        },
-        {
-          value: "Q2",
-          label: "秦二厂"
-        }, {
-          value: "Q3",
-          label: "秦三厂"
-        }, {
-          value: "FJS",
-          label: "方家山厂"
-        }],
     };
   },
   created(){
@@ -263,10 +249,10 @@ export default {
     // 电厂名格式化
     fileFac(row, column) {
       // console.log(row.fileFac,"sdwad",row);
-      let option = this.sysOptions.find(function (option) {
+      let option = sysOptions.find(function (option) {
         return option.value === row.fileFac;
       });
-      // console.log(this.sysOptions,"adwd",option.label);
+      // console.log(sysOptions,"option",option.label);
       return option ? option.label : '';
     },
     // 文件名格式化
