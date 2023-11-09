@@ -144,7 +144,8 @@
 <script>
 import {
   reqAnalyseFiles,
-  excuteAnaProcess
+  excuteAnaProcess,
+  queryAnaProcess
 } from "@/api/machine";
 export default {
   data() {
@@ -185,8 +186,8 @@ export default {
         }],
     };
   },
-  mounted() {
-    // 初始化正则规则表格
+  created() {
+    // 初始化表格
     this.handlePreAnalys();
   },
   methods: {
@@ -200,7 +201,7 @@ export default {
       try {
         //禁止预解析重复点击
         // this.anaUse = true;
-        // this.anaMount();
+        this.anaMount();
         await excuteAnaProcess(req);
         await this.handlePreAnalys();
         /* console.log("pre", res);
@@ -210,7 +211,7 @@ export default {
           })
         } */
       } catch (err) {
-        // this.anaDestroy();
+        this.anaDestroy();
         console.log("获取数据失败", err);
       }
     },
@@ -229,7 +230,7 @@ export default {
 
 
     //获取解析进度
-    /* async getAnaProcess() {
+    async getAnaProcess() {
       // console.log("定时程序在执行");
       let res = await queryAnaProcess();
       if (res.status === 10000) {
@@ -257,7 +258,7 @@ export default {
     //解析摧毁器
     anaDestroy() {
       clearInterval(this.anaTimer);
-    }, */
+    },
     // 电厂名格式化
     fileFac(row, column) {
       // console.log(row.fileFac,"sdwad",row);

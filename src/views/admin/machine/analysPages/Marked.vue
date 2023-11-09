@@ -145,7 +145,8 @@
 <script>
 import {
   reqAnalyseFiles,
-  excuteHighlightProcess
+  excuteHighlightProcess,
+  queryHighlightProcess
 } from "@/api/machine";
 export default {
   data() {
@@ -169,6 +170,7 @@ export default {
       uploadDisable: false,
       selectedRows: [],
       selectedRowsId: [],
+      storedIds:[],
       sysOptions: [
         {
           value: "Q1",
@@ -186,16 +188,15 @@ export default {
         }],
     };
   },
-  mounted() {
-    // 初始化正则规则表格
+  created(){
     this.handlePreAnalys();
   },
   methods: {
     //执行标记
     async onHighlight() {
-      // console.log("sdsw",this.selectedRowsId);
+      this.storedIds = this.selectedRowsId;
       try {
-        // this.hlMount();
+        this.hlMount();
         await excuteHighlightProcess(this.selectedRowsId);
         await this.handlePreAnalys();
         /* console.log("pre", res);
@@ -205,7 +206,7 @@ export default {
           })
         } */
       } catch (err) {
-        // this.hlDestroy();
+        this.hlDestroy();
         console.log("获取数据失败", err);
       }
     },
@@ -221,12 +222,12 @@ export default {
       // console.log("sdw",this.selectedRowsId);
     },
     //获取标记进度
-    /* async getHighlightProcess() {
-      let req = {
+    async getHighlightProcess() {
+      /* let req = {
         flag: this.hlflag,
-      };
-      // console.log("定时程序在执行");
+      }; */
       let res = await queryHighlightProcess();
+      // console.log(res,"定时程序在执行",this.storedIds);
       if (res.status === 10000) {
         this.hlProgress = res.data.successNum;
         this.hlTotal = res.data.total;
@@ -240,7 +241,7 @@ export default {
         //对某些短暂卡住的文件重新进行标记
         if (this.higActiveCount === 0) {
           if (this.hlProgress !== this.hlTotal) {
-            await excuteHighlightProcess(req);
+            await excuteHighlightProcess(this.storedIds);
             console.log("重新请求标记接口！！！");
           } else {
             this.hlDestroy();
@@ -251,14 +252,14 @@ export default {
       }
     },
     //标记定时器
-    hlMount() {
+    hlMount() { 
       this.hlTimer = setInterval(this.getHighlightProcess, 1000);
       // this.getHighlightProcess();
     },
     //标记摧毁器
     hlDestroy() {
       clearInterval(this.hlTimer);
-    }, */
+    },
     // 电厂名格式化
     fileFac(row, column) {
       // console.log(row.fileFac,"sdwad",row);

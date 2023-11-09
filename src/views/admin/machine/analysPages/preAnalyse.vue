@@ -147,6 +147,7 @@
 import {
   reqAnalyseFiles,
   excutePreProcess,
+  queryPreProcess,
 } from "@/api/machine";
 export default {
   data() {
@@ -186,7 +187,7 @@ export default {
 
     }
   },
-  mounted() {
+  created() {
     // 初始化预编码表格
     this.handlePreAnalys();
   },
@@ -198,7 +199,7 @@ export default {
       };
       // console.log(this.selectedRowsId,"req",req);
       try {
-        // this.preMount();
+        this.preMount();
         await excutePreProcess(req);
         await this.handlePreAnalys();
         /* console.log("pre", res);
@@ -208,7 +209,7 @@ export default {
           })
         } */
       } catch (err) {
-        // this.preDestroy();
+        this.preDestroy();
         console.log("获取数据失败", err);
       }
     },
@@ -232,16 +233,37 @@ export default {
       }
     }, */
     //预解析定时器
-    /* preMount() {
+    preMount() {
       this.preTimer = setInterval(this.getPreAnaProcess, 100);
       // this.getPreAnaProcess();
-    }, */
+    },
     //预解析摧毁器
-    /* preDestroy() {
+    preDestroy() {
       clearInterval(this.preTimer);
-    }, */
-    // 选中状态改变
-    selectChange(selection) {
+    },
+    //获取预解析进度
+    async getPreAnaProcess() {
+      // console.log("定时程序在执行");
+      let res = await queryPreProcess();
+      // console.log("res",res);
+      if (res.status === 10000) {
+        this.preProgress = res.data.successNum;
+        this.preTotal = res.data.total;
+        this.preActiveCount = res.data.preActiveCount;
+        this.prePercent = res.data.total ? Math.floor((res.data.successNum / res.data.total) * 100) : 0;
+        if (this.prePercent >= 100) {
+          // this.anaUse = true;
+          this.prePercent = 100;
+        }
+        if (this.preActiveCount === 0) {
+          this.preDestroy();
+        }
+      } else {
+        console.log("获取进度失败");
+      }
+    },
+     // 选中状态改变
+     selectChange(selection) {
       this.selectedRowsId = [];
       // console.log("选中的数据", selection);
       for (let i = 0; i < selection.length; i++) {
@@ -283,26 +305,6 @@ export default {
       }
       return res;
     },
-    //获取预解析进度
-    /* async getPreAnaProcess() {
-      // console.log("定时程序在执行");
-      let res = await queryPreProcess();
-      if (res.status === 10000) {
-        this.preProgress = res.data.successNum;
-        this.preTotal = res.data.total;
-        this.preActiveCount = res.data.preActiveCount;
-        this.prePercent = res.data.total ? Math.floor((res.data.successNum / res.data.total) * 100) : 0;
-        if (this.prePercent >= 100) {
-          // this.anaUse = true;
-          this.prePercent = 100;
-        }
-        if (this.preActiveCount === 0) {
-          this.preDestroy();
-        }
-      } else {
-        console.log("获取进度失败");
-      }
-    }, */
     // 选择不同操作类型的数据
     async handlePreAnalys() {
       console.log("预解析");

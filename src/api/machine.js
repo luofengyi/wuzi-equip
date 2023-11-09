@@ -187,7 +187,7 @@ export function excutePreProcess(data) {
 // 获取上传
 export function queryPreProcess() {
     return request({
-        url: '/preAna/preProcess',
+        url: '/equip/analys/pre/process',
         method: 'get',
     });
 }
@@ -207,7 +207,7 @@ export function excuteAnaProcess(data) {
 // 获取解析进度
 export function queryAnaProcess() {
     return request({
-        url: '/Analys/anaProcess',
+        url: '/equip/analys/accurate/process',
         method: 'get',
     });
 }
@@ -224,7 +224,7 @@ export function excuteHighlightProcess(data) {
 // 获取标记进度
 export function queryHighlightProcess() {
     return request({
-        url: '/highlight/highlightProcess',
+        url: '/equip/highlight/process',
         method: 'get',
     });
 }
