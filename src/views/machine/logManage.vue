@@ -7,9 +7,8 @@
         ref="table"
         :data="tableData"
         highlight-current-row
-        height="auto"
         size="medium"
-        style="width: 100%"
+        style="width: 100%;height: 100%"
         empty-text="暂无日志信息"
       >
         <el-table-column
