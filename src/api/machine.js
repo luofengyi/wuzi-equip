@@ -212,6 +212,14 @@ export function queryAnaProcess() {
     });
 }
 
+// 获取解析结果
+export function queryAnaResult(fileInfoId) {
+    return request({
+        url: '/equip/query/getResultCodeList?fileInfoId='+fileInfoId,
+        method: 'get',
+    });
+}
+
 // 启动标记
 export function excuteHighlightProcess(data) {
     return request({

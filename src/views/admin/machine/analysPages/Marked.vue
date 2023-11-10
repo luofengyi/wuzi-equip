@@ -54,6 +54,50 @@
         <a v-text="hlProgress" /> 个文件
       </div>
     </div>
+    <!-- 查看已解析文件中的解析结果 -->
+    <el-dialog
+      class="dialog"
+      title="文件解析结果信息展示表"
+      :visible.sync="dialogVisible"
+       width="90%"
+    >
+      <el-table
+        :data="tableData"
+        style="width: 100%"
+      >
+      <el-table-column
+          :formatter="fileName"
+          label="文件名"
+          min-width="30%"
+          align="center"
+          show-overflow-tooltip
+        ></el-table-column>
+        <el-table-column
+          label="文件大小"
+          min-width="10%"
+          :formatter="fileSize"
+          align="center"
+        ></el-table-column>
+        <el-table-column
+          label="文件编码"
+          min-width="30%"
+          prop="code"
+          align="center"
+        ></el-table-column>
+        <el-table-column
+          label="编码状态"
+          min-width="10%"
+          prop="state"
+          align="center"
+        ></el-table-column>
+        <el-table-column
+          label="出现次数"
+          min-width="10%"
+          prop="times"
+          align="center"
+        ></el-table-column>
+      </el-table>
+    </el-dialog>
     <!-- 表格 展示数据-->
     <div class="table-container">
       <el-table
@@ -97,8 +141,8 @@
           min-width="30%"
           align="center"
         >
-          <!-- <template slot-scope="scope">
-              <el-button
+        <template slot-scope="scope">
+            <!-- <el-button
                 v-if="scope.row.active"
                 type="warning"
                 size="mini"
@@ -128,14 +172,14 @@
                 size="mini"
                 :disabled=uploadDisable
                 @click.prevent="$refs.upload.remove(scope.row)"
-              >移除</el-button>
-              <el-button
-                v-show="scope.row.response.success"
-                type="success"
-                size="mini"
-                @click="openInfoTable(scope.row.response.fileName)"
-              >查看</el-button>
-            </template> -->
+              >移除</el-button> -->
+            <el-button
+              v-show="scope.row.isAnalys==='是'"
+              type="primary"
+              size="mini"
+              @click="openInfoTable(scope)"
+            >查看</el-button>
+          </template>
         </el-table-column>
       </el-table>
     </div>
@@ -146,7 +190,8 @@
 import {
   reqAnalyseFiles,
   excuteHighlightProcess,
-  queryHighlightProcess
+  queryHighlightProcess,
+  queryAnaResult
 } from "@/api/machine";
 import {sysOptions} from "@/constant/machine"
 export default {
@@ -172,6 +217,8 @@ export default {
       selectedRows: [],
       selectedRowsId: [],
       storedIds:[],
+      dialogVisible: false,
+      tableData:[]
     };
   },
   created(){
@@ -245,6 +292,14 @@ export default {
     //标记摧毁器
     hlDestroy() {
       clearInterval(this.hlTimer);
+    },
+    //查看解析结果
+    async openInfoTable(scope) {
+      this.tableData=[];
+      this.dialogVisible = true;
+      let res = await queryAnaResult(scope.row.id);
+      // console.log(res,"res",res.data[0].code);
+      this.tableData = res.data;  
     },
     // 电厂名格式化
     fileFac(row, column) {

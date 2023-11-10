@@ -53,6 +53,50 @@
         <a v-text="anaProgress" /> 个文件
       </div>
     </div>
+    <!-- 查看已解析文件中的解析结果 -->
+    <el-dialog
+      class="dialog"
+      title="文件解析结果信息展示表"
+      :visible.sync="dialogVisible"
+       width="90%"
+    >
+      <el-table
+        :data="tableData"
+        style="width: 100%"
+      >
+        <el-table-column
+          :formatter="fileName"
+          label="文件名"
+          min-width="30%"
+          align="center"
+          show-overflow-tooltip
+        ></el-table-column>
+        <el-table-column
+          label="文件大小"
+          min-width="10%"
+          :formatter="fileSize"
+          align="center"
+        ></el-table-column>
+        <el-table-column
+          label="文件编码"
+          min-width="30%"
+          prop="code"
+          align="center"
+        ></el-table-column>
+        <el-table-column
+          label="编码状态"
+          min-width="10%"
+          prop="state"
+          align="center"
+        ></el-table-column>
+        <el-table-column
+          label="出现次数"
+          min-width="10%"
+          prop="times"
+          align="center"
+        ></el-table-column>
+      </el-table>
+    </el-dialog>    
     <!-- 表格 展示数据-->
     <div class="table-container">
       <el-table
@@ -69,14 +113,14 @@
           max-width="50px"
           align="center"
         >
-        </el-table-column>        
+        </el-table-column>
         <el-table-column
-            :formatter="fileFac"
-            label="电厂"
-            min-width="10%"
-            align="center"
-            show-overflow-tooltip
-          ></el-table-column>
+          :formatter="fileFac"
+          label="电厂"
+          min-width="10%"
+          align="center"
+          show-overflow-tooltip
+        ></el-table-column>
         <el-table-column
           :formatter="fileName"
           label="文件名"
@@ -96,8 +140,8 @@
           min-width="30%"
           align="center"
         >
-          <!-- <template slot-scope="scope">
-              <el-button
+          <template slot-scope="scope">
+            <!-- <el-button
                 v-if="scope.row.active"
                 type="warning"
                 size="mini"
@@ -127,14 +171,14 @@
                 size="mini"
                 :disabled=uploadDisable
                 @click.prevent="$refs.upload.remove(scope.row)"
-              >移除</el-button>
-              <el-button
-                v-show="scope.row.response.success"
-                type="success"
-                size="mini"
-                @click="openInfoTable(scope.row.response.fileName)"
-              >查看</el-button>
-            </template> -->
+              >移除</el-button> -->
+            <el-button
+              v-show="scope.row.isAnalys==='是'"
+              type="primary"
+              size="mini"
+              @click="openInfoTable(scope)"
+            >查看</el-button>
+          </template>
         </el-table-column>
       </el-table>
     </div>
@@ -145,9 +189,10 @@
 import {
   reqAnalyseFiles,
   excuteAnaProcess,
-  queryAnaProcess
+  queryAnaProcess,
+  queryAnaResult
 } from "@/api/machine";
-import {sysOptions} from "@/constant/machine"
+import { sysOptions } from "@/constant/machine"
 export default {
   data() {
     return {
@@ -170,6 +215,8 @@ export default {
       uploadDisable: false,
       selectedRowsId: [],
       selectedRows: [],
+      dialogVisible: false,
+      tableData:[]
     };
   },
   created() {
@@ -187,8 +234,11 @@ export default {
       try {
         //禁止预解析重复点击
         // this.anaUse = true;
-        this.anaMount();
-        await excuteAnaProcess(req);
+        this.anaMount(); 
+        let data = await excuteAnaProcess(req);
+        console.log(data,"data");
+        this.anaRes = data;
+
         await this.handlePreAnalys();
         /* console.log("pre", res);
         if (res.status === 10003) {
@@ -244,6 +294,14 @@ export default {
     //解析摧毁器
     anaDestroy() {
       clearInterval(this.anaTimer);
+    },
+    //查看解析结果
+    async openInfoTable(scope) {
+      this.tableData=[];
+      this.dialogVisible = true;
+      let res = await queryAnaResult(scope.row.id);
+      // console.log(res,"res",res.data[0].code);
+      this.tableData = res.data;     
     },
     // 电厂名格式化
     fileFac(row, column) {
