@@ -166,7 +166,7 @@ export function excuteTestProcess(data) {
 // 获取逐步解析的文档
 export function reqAnalyseFiles(status) {
     return request({
-        url: '/equip/query/getFileListByStatus',
+        url: '/equip/query/getFileListByStatus?status=' + status,
         method: 'get',
         data:status
     });
@@ -331,7 +331,7 @@ export function deleteConfig(ruleParams) {
 // 获取日志数据
 export function getLogInfo(page) {
     return request({
-        url: '/equip/query/getLoginfo',
+        url: '/equip/query/getLogInfo',
         method: 'post',
         data: page,
         headers: {

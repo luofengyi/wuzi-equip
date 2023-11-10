@@ -179,6 +179,7 @@ export default {
   methods: {
     //执行预解析
     async onPreAna() {
+      this.preProgress = 0;
       let req = {
         "fileInfoId": this.selectedRowsId,
       };
