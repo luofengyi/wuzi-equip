@@ -238,7 +238,7 @@ export default {
         if(parseInt(row.rightNum) + parseInt(row.faultNum)){
           faultRate = parseInt(row.faultNum)/(parseInt(row.rightNum) + parseInt(row.faultNum))*100 + "%";
         } else {
-          faultRate = "NaN%"
+          faultRate = "0.00%"
         }
         return faultRate;
       } else {

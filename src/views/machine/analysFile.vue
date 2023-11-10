@@ -147,6 +147,7 @@
 </template>
 
 <script>
+import axios from "axios";
 import FileUpload from "vue-upload-component";
 import {
   getOneFileResult,
@@ -167,6 +168,7 @@ export default {
       selectedFiles:[], // 选中的所有文件的id 为主table服务，共给下载识别结果表
       selectedInfo: [], // 设备编码识别及信息表中选中的文件的，共给下载信息表
       dialog1Visible: false,
+      selectedId:0,
     };
   },
   computed: {
@@ -235,6 +237,7 @@ export default {
     },
     // 打开单个文件对应的设备编码识别及信息表
     async openInfoTable(fileId) {
+      this.selectedId = fileId;
       // 拼接文件名数组
       let fileIdList = [];
       // 查看单个文件
@@ -282,24 +285,33 @@ export default {
       this.selectedInfo = selection;
     },
     // 下载设备编码识别及信息表
-    async downloadSingleResult() {
-      // console.log("//",this.selectedInfo);
-      // 判断是否选中文件
-      if (this.selectedInfo.length) {
-        try {
-          // 获取表一的数据
-          const data = await createTable1(this.selectedInfo);
-          if (data.status == 10000) {
-            window.open(data.msg);
-          } else {
-            throw new Error("下载表格1失败");
-          }
-        } catch (err) {
-          console.log("下载表格1失败", err);
-        }
-      } else {
-        this.$message.error("请选择文件");
-      }
+    async downloadSingleResult(action) {
+      axios.get(`http://119.91.200.89:8081/equip/query/createTable1?fileInfoId=`+ this.selectedId, {
+        responseType: 'blob', // 设置响应类型为 blob
+        headers: {
+          // 'Content-Type': 'application/x-www-form-urlencoded',application/octet-stream
+          'Accept': '*/*'
+        },
+      }).then(response => {
+        console.log(response, "res",response.headers);
+        const blob = new Blob([response.data]); // 创建 Blob 对象
+        const url = window.URL.createObjectURL(blob); // 创建 URL 对象
+        const link = document.createElement('a'); // 创建 a 标签对象
+        link.href = url; // 将 Blob 对象赋值给 a 标签的 href 属性
+        link.download = this.getFileName(response.headers['content-disposition']); // 获取文件名，并赋值给 a 标签的 download 属性
+        document.body.appendChild(link);
+        link.click(); // 模拟点击 a 标签进行下载
+        window.URL.revokeObjectURL(link.href) //释放url
+        document.body.removeChild(link) //释放标签
+
+      }).catch(error => {
+        console.error(error);
+      });
+    },
+    getFileName(contentDisposition) {
+      const startIndex = contentDisposition.indexOf('filename=') + 9;
+      const endIndex = contentDisposition.length;
+      return decodeURIComponent(contentDisposition.substring(startIndex, endIndex));
     },
     // 下载设备编码识别结果表
     async downloadAllResults() {

@@ -179,6 +179,12 @@
               size="mini"
               @click="openInfoTable(scope)"
             >查看</el-button>
+          <el-button
+            type="success"
+            size="mini"
+            v-show="scope.row.isHighlighted==='是'"
+            @click="downloadFile(scope)"
+          > 下载 </el-button>
           </template>
         </el-table-column>
       </el-table>
@@ -187,6 +193,7 @@
 </template>
 
 <script>
+import axios from "axios";
 import {
   reqAnalyseFiles,
   excuteHighlightProcess,
@@ -331,6 +338,38 @@ export default {
       }
       return res;
     },
+    // 下载标注文件
+    async downloadFile(scope) {
+      axios.get(`http://119.91.200.89:8081/equip/highlight/downLoad`, {
+        responseType: 'blob', // 设置响应类型为 blob
+        headers: {
+          // 'Content-Type': 'application/x-www-form-urlencoded',application/octet-stream
+          'Accept': '*/*'
+        },
+        params: {
+          fileInfoId: scope.row.id
+        }
+      }).then(response => {
+        console.log(response, "res");
+        const blob = new Blob([response.data]); // 创建 Blob 对象
+        const url = window.URL.createObjectURL(blob); // 创建 URL 对象
+        const link = document.createElement('a'); // 创建 a 标签对象
+        link.href = url; // 将 Blob 对象赋值给 a 标签的 href 属性
+        link.download = this.getFileName(response.headers['content-disposition']); // 获取文件名，并赋值给 a 标签的 download 属性
+        document.body.appendChild(link);
+        link.click(); // 模拟点击 a 标签进行下载
+        window.URL.revokeObjectURL(link.href) //释放url
+        document.body.removeChild(link) //释放标签
+
+      }).catch(error => {
+        console.error(error);
+      });
+    },
+    getFileName(contentDisposition) {
+      const startIndex = contentDisposition.indexOf('filename=') + 9;
+      const endIndex = contentDisposition.length;
+      return decodeURIComponent(contentDisposition.substring(startIndex, endIndex));
+    },
     // 选择不同操作类型的数据
     async handlePreAnalys() {
       console.log("标记");
@@ -400,6 +439,9 @@ export default {
   background-color: #e5edf8;
   .header {
     align-content: center;
+    font-size: 20px;
+    padding: 10px;
+    margin-bottom: 10px;
   }
   .select-box {
     padding: 10px;

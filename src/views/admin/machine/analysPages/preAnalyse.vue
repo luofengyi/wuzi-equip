@@ -359,6 +359,9 @@ export default {
   background-color: #e5edf8;
   .header {
     align-content: center;
+    font-size: 20px;
+    padding: 10px;
+    margin-bottom: 10px;
   }
   .select-box {
     padding: 10px;

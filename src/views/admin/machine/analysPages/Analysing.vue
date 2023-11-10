@@ -59,6 +59,7 @@
       title="文件解析结果信息展示表"
       :visible.sync="dialogVisible"
        width="90%"
+       append-to-body
     >
       <el-table
         :data="tableData"
@@ -93,6 +94,45 @@
           label="出现次数"
           min-width="10%"
           prop="times"
+          align="center"
+        ></el-table-column>
+      </el-table>
+    </el-dialog>
+    <!-- 查看执行解析后文件的解析结果 -->
+    <el-dialog
+      class="dialog"
+      title="文件解析结果信息展示表"
+      :visible.sync="anaResVisible"
+       width="90%"
+       append-to-body
+    >
+      <el-table
+        :data="anaRes"
+        style="width: 100%"
+      >
+        <el-table-column
+          :formatter="fileName"
+          label="文件名"
+          min-width="30%"
+          align="center"
+          show-overflow-tooltip
+        ></el-table-column>
+        <el-table-column
+          label="文件大小"
+          min-width="10%"
+          :formatter="fileSize"
+          align="center"
+        ></el-table-column>
+        <el-table-column
+          label="正确编码数"
+          min-width="10%"
+          prop="rightNum"
+          align="center"
+        ></el-table-column>
+        <el-table-column
+          label="疑似编码数"
+          min-width="10%"
+          prop="faultNum"
           align="center"
         ></el-table-column>
       </el-table>
@@ -216,7 +256,9 @@ export default {
       selectedRowsId: [],
       selectedRows: [],
       dialogVisible: false,
-      tableData:[]
+      tableData:[],
+      anaRes:[],
+      anaResVisible:false
     };
   },
   created() {
@@ -237,7 +279,8 @@ export default {
         this.anaMount(); 
         let data = await excuteAnaProcess(req);
         console.log(data,"data");
-        this.anaRes = data;
+        this.anaResVisible = true;
+        this.anaRes = data.data;
 
         await this.handlePreAnalys();
         /* console.log("pre", res);
@@ -402,6 +445,9 @@ export default {
   background-color: #e5edf8;
   .header {
     align-content: center;
+    font-size: 20px;
+    padding: 10px;
+    margin-bottom: 10px;
   }
   .select-box {
     padding: 10px;
