@@ -365,42 +365,53 @@ export default {
     },
     // 下载表格1
     async downloadTable1(action) {
-      // 判断是否选中文件
-      if (this.selection.length) {
-        try {
-          // 获取表一的数据
-          const data = await createTable1(this.selection);
-          if (data.status == 10000) {
-            window.open(data.msg);
-          } else {
-            throw new Error("下载表格1失败");
-          }
-        } catch (err) {
-          console.log("下载表格1失败", err);
-        }
-      } else {
-        this.$message.error("请选择文件");
-      }
+      // console.log(this.selectedId);
+      axios.get(`http://119.91.200.89:8081/equip/query/createTable1?fileInfoId=`+this.selectedId, {
+        responseType: 'blob', // 设置响应类型为 blob
+        headers: {
+          // 'Content-Type': 'application/x-www-form-urlencoded',application/octet-stream
+          'Accept': '*/*'
+        },
+      }).then(response => {
+        console.log(response, "res",response.headers);
+        const blob = new Blob([response.data]); // 创建 Blob 对象
+        const url = window.URL.createObjectURL(blob); // 创建 URL 对象
+        const link = document.createElement('a'); // 创建 a 标签对象
+        link.href = url; // 将 Blob 对象赋值给 a 标签的 href 属性
+        link.download = this.getFileName(response.headers['content-disposition']); // 获取文件名，并赋值给 a 标签的 download 属性
+        document.body.appendChild(link);
+        link.click(); // 模拟点击 a 标签进行下载
+        window.URL.revokeObjectURL(link.href) //释放url
+        document.body.removeChild(link) //释放标签
+
+      }).catch(error => {
+        console.error(error);
+      });
     },
     // 下载表格2
     async downloadTable2(action) {
-      // 判断是否选中文件
-      if (this.selection.length) {
-        try {
-          // 获取表一的数据
-          const data = await createTable2(this.selection);
+      // console.log(this.selectedId);
+      axios.get(`http://119.91.200.89:8081/equip/query/createTable2?fileInfoId=`+this.selectedId, {
+        responseType: 'blob', // 设置响应类型为 blob
+        headers: {
+          // 'Content-Type': 'application/x-www-form-urlencoded',application/octet-stream
+          'Accept': '*/*'
+        },
+      }).then(response => {
+        console.log(response, "res",response.headers);
+        const blob = new Blob([response.data]); // 创建 Blob 对象
+        const url = window.URL.createObjectURL(blob); // 创建 URL 对象
+        const link = document.createElement('a'); // 创建 a 标签对象
+        link.href = url; // 将 Blob 对象赋值给 a 标签的 href 属性
+        link.download = this.getFileName(response.headers['content-disposition']); // 获取文件名，并赋值给 a 标签的 download 属性
+        document.body.appendChild(link);
+        link.click(); // 模拟点击 a 标签进行下载
+        window.URL.revokeObjectURL(link.href) //释放url
+        document.body.removeChild(link) //释放标签
 
-          if (data.status == 10000) {
-            window.open(data.msg);
-          } else {
-            throw new Error("下载表格2失败");
-          }
-        } catch (err) {
-          console.log("下载表格2失败", err);
-        }
-      } else {
-        this.$message.error("请选择文件");
-      }
+      }).catch(error => {
+        console.error(error);
+      });
     },
     // 下载标注文件
     async downloadFile(action) {
