@@ -78,6 +78,28 @@
         <el-form-item>
           <el-button type="primary" @click="passwordVisible = true" style="margin-left:-8px">授权</el-button>
         </el-form-item>
+        <el-form-item>
+          <el-button type="primary" @click="downloadTemplate()" style="margin-left:-8px">下载</el-button>
+        </el-form-item>
+        <el-form-item>
+          <file-upload
+          class="el-upload__input" 
+          ref="upload"
+          :multiple="true" 
+          :drop="true" 
+          :add-index="false" 
+          v-model="files"
+          :thread="3" 
+          :timeout="600 * 1000" 
+          postAction="/equipRule/addRules"
+        >
+        </file-upload>
+         <label  class="el-button el-button--default" for="file">
+          <span for="file">上传解析</span>
+         </label>
+        
+
+        </el-form-item>
       </el-form>
     </div>
     <div class="box search-box">
@@ -176,6 +198,8 @@
 </template>
 
 <script>
+import FileUpload from "vue-upload-component";
+import axios from "axios";
 import {
   addRule,
   getRules,
@@ -183,11 +207,14 @@ import {
   restartSystem,
   regularConfig,
   deleteConfig,
+  addRules,
 } from "@/api/machine";
 import { sysOptions } from '@/constant/machine';
 export default {
+  components: { FileUpload, },
   data() {
     return {
+      files:[],
       // 添加规则表单
       addForm: {
         fac:"",
@@ -229,6 +256,7 @@ export default {
       selection: [], // 选中的数据
       selectionAll: [], // 选中全部的数据
       sysTypeOptions:sysOptions,
+      postAction: "/equipRule/addRules",
       count: 0,
       currentPage: 1,
       tableData: [],
@@ -263,11 +291,29 @@ export default {
       pageSize:15, //分页器每页显示的数量
       selectedRows: [],  //选中的需要改变规则状态的数据
       passwordVisible: true,
+      dialogVisible:false,
     };
   },
   created() {
     // 初始化正则规则表格
     this.initRules();
+  },
+  watch:{
+    files(newVal){
+      if(newVal.length){
+        this.$refs.upload.active = true;
+      }
+      //上传成功
+      if(newVal[newVal.length-1].success == true){
+        console.log(newVal[newVal.length-1].response,"res");
+        if(newVal[newVal.length-1].response.status==10000){
+          this.$message.success("上传成功的规则条数为："+newVal[newVal.length-1].response.count);
+        }else{
+          this.$message.error(newVal[newVal.length-1].response.msg);
+        }
+      }
+      this.initRules();
+    }
   },
   methods: {
     // 规则状态码->文字
@@ -364,6 +410,35 @@ export default {
           }
         }
       });
+    },
+    // 下载正则化模板
+    async downloadTemplate(scope) {
+      axios.get(`http://119.91.200.89:8081/equipRule/downloadRuleTemplate`, {
+        responseType: 'blob', // 设置响应类型为 blob
+        headers: {
+          // 'Content-Type': 'application/x-www-form-urlencoded',application/octet-stream
+          'Accept': '*/*'
+        },
+      }).then(response => {
+        console.log(response, "response");
+        const blob = new Blob([response.data]); // 创建 Blob 对象
+        const url = window.URL.createObjectURL(blob); // 创建 URL 对象
+        const link = document.createElement('a'); // 创建 a 标签对象
+        link.href = url; // 将 Blob 对象赋值给 a 标签的 href 属性
+        link.download = this.getFileName(response.headers['content-disposition']); // 获取文件名，并赋值给 a 标签的 download 属性
+        document.body.appendChild(link);
+        link.click(); // 模拟点击 a 标签进行下载
+        window.URL.revokeObjectURL(link.href) //释放url
+        document.body.removeChild(link) //释放标签
+
+      }).catch(error => {
+        console.error(error);
+      });
+    },
+    getFileName(contentDisposition) {
+      const startIndex = contentDisposition.indexOf('filename=') + 9;
+      const endIndex = contentDisposition.length;
+      return decodeURIComponent(contentDisposition.substring(startIndex, endIndex));
     },
     // 添加规则
     async getTurn(){
