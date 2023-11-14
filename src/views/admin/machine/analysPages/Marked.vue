@@ -59,7 +59,8 @@
       class="dialog"
       title="文件解析结果信息展示表"
       :visible.sync="dialogVisible"
-       width="90%"
+      width="90%"
+      append-to-body 
     >
       <el-table
         :data="tableData"
@@ -303,10 +304,17 @@ export default {
     //查看解析结果
     async openInfoTable(scope) {
       this.tableData=[];
-      this.dialogVisible = true;
       let res = await queryAnaResult(scope.row.id);
-      // console.log(res,"res",res.data[0].code);
-      this.tableData = res.data;  
+      console.log("res",res.data);
+      this.tableData = res.data;
+      if (this.tableData.length) {
+        this.dialogVisible = true;
+      } else {
+        this.$message({
+          type: 'info',
+          message: '没有匹配的设备编码',
+        });
+      }  
     },
     // 电厂名格式化
     fileFac(row, column) {
