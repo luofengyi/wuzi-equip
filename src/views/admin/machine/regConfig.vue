@@ -94,7 +94,7 @@
           postAction="/equipRule/addRules"
         >
         </file-upload>
-         <label  class="el-button el-button--default" for="file">
+         <label class="el-button el-button--primary" for="file">
           <span for="file">上传解析</span>
          </label>
         
