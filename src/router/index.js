@@ -44,7 +44,7 @@ export const WuziRoutes = {
             path: '/wuzi/logManage',
             name: '/wuzi/logManage',
             component: () =>
-                import ('../views/machine/logManage.vue'),
+                import ('../views/wuzi/logManage.vue'),
             meta: {
                 keepAlive: false,
                 title: '日志管理',
