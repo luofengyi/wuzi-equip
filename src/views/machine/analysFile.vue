@@ -124,6 +124,12 @@
               size="mini"
               @click="openInfoTable(scope.row.response.data.fileInfoId)"
             >查看</el-button>
+            <el-button 
+              v-show="scope.row.response.status === 10000"
+              type="info" 
+              size="mini"
+              @click="downloadFile(scope.row.response.data.fileInfoId)"
+            >下载</el-button>
           </template>
         </el-table-column>
       </el-table>
@@ -147,6 +153,7 @@
 </template>
 
 <script>
+import { download } from "@/utils/download";
 import axios from "axios";
 import FileUpload from "vue-upload-component";
 import {
@@ -284,6 +291,24 @@ export default {
     selectInfoChange(selection){
       this.selectedInfo = selection;
     },
+    // 下载上传文件
+    async downloadFile(id){
+      // console.log(id,"id");
+      axios.get(`http://119.91.200.89:8081/equip/highlight/downLoad`, {
+        responseType: 'blob', // 设置响应类型为 blob
+        headers: {
+          // 'Content-Type': 'application/x-www-form-urlencoded',application/octet-stream
+          'Accept': '*/*'
+        },
+        params: {
+          fileInfoId: id
+        }
+      }).then((res)=>{
+        download(res,this.getFileName(res.headers['content-disposition']))
+      }).catch(error => {
+        console.error(error);
+      });
+    },
     // 下载设备编码识别及信息表
     async downloadSingleResult(action) {
       axios.get(`http://119.91.200.89:8081/equip/query/createTable1?fileInfoId=`+ this.selectedId, {
@@ -294,16 +319,7 @@ export default {
         },
       }).then(response => {
         console.log(response, "res",response.headers);
-        const blob = new Blob([response.data]); // 创建 Blob 对象
-        const url = window.URL.createObjectURL(blob); // 创建 URL 对象
-        const link = document.createElement('a'); // 创建 a 标签对象
-        link.href = url; // 将 Blob 对象赋值给 a 标签的 href 属性
-        link.download = this.getFileName(response.headers['content-disposition']); // 获取文件名，并赋值给 a 标签的 download 属性
-        document.body.appendChild(link);
-        link.click(); // 模拟点击 a 标签进行下载
-        window.URL.revokeObjectURL(link.href) //释放url
-        document.body.removeChild(link) //释放标签
-
+        download(response,this.getFileName(response.headers['content-disposition']))
       }).catch(error => {
         console.error(error);
       });

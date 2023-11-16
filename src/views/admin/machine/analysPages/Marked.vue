@@ -194,6 +194,7 @@
 </template>
 
 <script>
+import { download } from "@/utils/download";
 import axios from "axios";
 import {
   reqAnalyseFiles,
@@ -359,16 +360,7 @@ export default {
         }
       }).then(response => {
         console.log(response, "res");
-        const blob = new Blob([response.data]); // 创建 Blob 对象
-        const url = window.URL.createObjectURL(blob); // 创建 URL 对象
-        const link = document.createElement('a'); // 创建 a 标签对象
-        link.href = url; // 将 Blob 对象赋值给 a 标签的 href 属性
-        link.download = this.getFileName(response.headers['content-disposition']); // 获取文件名，并赋值给 a 标签的 download 属性
-        document.body.appendChild(link);
-        link.click(); // 模拟点击 a 标签进行下载
-        window.URL.revokeObjectURL(link.href) //释放url
-        document.body.removeChild(link) //释放标签
-
+        download(response,this.getFileName(response.headers['content-disposition']))
       }).catch(error => {
         console.error(error);
       });
