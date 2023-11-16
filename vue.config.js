@@ -10,7 +10,7 @@ const name = defaultSettings.title || 'page-title' // page title
 
 
 const target = {
-    'test': 'http://119.91.200.89:8081/',
+    'test': 'http://47.96.21.194:8102/',
     'local': 'http://localhost:8081/',
 }
 
