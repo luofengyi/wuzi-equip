@@ -119,7 +119,13 @@ export function getTotalResult(page) {
         }
     });
 }
-
+// 获取文件分类目录
+export function getClassifyCatalogue() {
+    return request({
+        url: '/equip/classify/getCatalogue',
+        method: 'get'
+    });
+}
 //根据文件编码获取总表数据
 export function getTotalByFileNum(fileNum) {
     return request({
@@ -168,7 +174,7 @@ export function reqAnalyseFiles(status) {
     return request({
         url: '/equip/query/getFileListByStatus?status=' + status,
         method: 'get',
-        data:status
+        data: status
     });
 }
 
@@ -215,7 +221,7 @@ export function queryAnaProcess() {
 // 获取解析结果
 export function queryAnaResult(fileInfoId) {
     return request({
-        url: '/equip/query/getResultCodeList?fileInfoId='+fileInfoId,
+        url: '/equip/query/getResultCodeList?fileInfoId=' + fileInfoId,
         method: 'get',
     });
 }
