@@ -367,7 +367,7 @@ export default {
     // 下载表格1
     async downloadTable1(action) {
       // console.log(this.selectedId);
-      axios.get(`http://119.91.200.89:8081/equip/query/createTable1?fileInfoId=`+this.selectedId, {
+      axios.get(`http://47.96.21.194:8102/equip/query/createTable1?fileInfoId=`+this.selectedId, {
         responseType: 'blob', // 设置响应类型为 blob
         headers: {
           // 'Content-Type': 'application/x-www-form-urlencoded',application/octet-stream
@@ -383,7 +383,7 @@ export default {
     // 下载表格2
     async downloadTable2(action) {
       // console.log(this.selectedId);
-      axios.get(`http://119.91.200.89:8081/equip/query/createTable2?fileInfoId=`+this.selectedId, {
+      axios.get(`http://47.96.21.194:8102/equip/query/createTable2?fileInfoId=`+this.selectedId, {
         responseType: 'blob', // 设置响应类型为 blob
         headers: {
           // 'Content-Type': 'application/x-www-form-urlencoded',application/octet-stream
@@ -398,7 +398,7 @@ export default {
     },
     // 下载标注文件
     async downloadFile(action) {
-      axios.get(`http://119.91.200.89:8081/equip/highlight/downLoad`, {
+      axios.get(`http://47.96.21.194:8102/equip/highlight/downLoad`, {
         responseType: 'blob', // 设置响应类型为 blob
         headers: {
           // 'Content-Type': 'application/x-www-form-urlencoded',application/octet-stream

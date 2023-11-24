@@ -118,7 +118,7 @@
               <a :href="scope.row.response.wordPath" target="_blank"> 下载 </a>
             </el-button>
             <el-button type="danger" size="mini" @click.prevent="$refs.upload.remove(scope.row)">移除</el-button>
-            <el-button 
+            <!-- <el-button 
               v-show="scope.row.response.status === 10000" 
               type="success" 
               size="mini"
@@ -129,7 +129,7 @@
               type="info" 
               size="mini"
               @click="downloadFile(scope.row.response.data.fileInfoId)"
-            >下载</el-button>
+            >下载</el-button> -->
           </template>
         </el-table-column>
       </el-table>
@@ -176,6 +176,7 @@ export default {
       selectedInfo: [], // 设备编码识别及信息表中选中的文件的，共给下载信息表
       dialog1Visible: false,
       selectedId:0,
+      fileList:[]
     };
   },
   computed: {
@@ -200,15 +201,24 @@ export default {
       return num;
     },
   },
+  watch:{
+    files(newVal){
+       this.fileList = newVal;
+       this.fileList = this.fileList.map((item)=>item.file);
+      console.log(this.fileList);
+    }
+  },
   methods: {
     // 自定义文件上传操作
     async submitUpload(file, component) {
+      console.log(file.file);
       let formData = new FormData();
       formData.append("files", file.file);
-      formData.append("fac",this.sysType)
+      formData.append("fac",this.sysType);
       formData.append("type", 0);
       let xhr = new XMLHttpRequest();
       xhr.open("POST", file.postAction);
+      console.log("xhr",xhr);
       return await component.uploadXhr(xhr, file, formData);
     },
     // 上传文件夹
@@ -220,10 +230,10 @@ export default {
       let input = this.$refs.upload.$el.querySelector("input");
       input.directory = true;
       input.webkitdirectory = true;
-      this.directory = true;
+      this.directory = true;     
       input.onclick = null;
       input.click();
-      input.onclick = (e) => {
+      input.onclick = (e) => {        
         this.directory = false;
         input.directory = false;
         input.webkitdirectory = false;
@@ -294,7 +304,7 @@ export default {
     // 下载上传文件
     async downloadFile(id){
       // console.log(id,"id");
-      axios.get(`http://119.91.200.89:8081/equip/highlight/downLoad`, {
+      axios.get(`http://47.96.21.194:8102/equip/highlight/downLoad`, {
         responseType: 'blob', // 设置响应类型为 blob
         headers: {
           // 'Content-Type': 'application/x-www-form-urlencoded',application/octet-stream
@@ -311,7 +321,7 @@ export default {
     },
     // 下载设备编码识别及信息表
     async downloadSingleResult(action) {
-      axios.get(`http://119.91.200.89:8081/equip/query/createTable1?fileInfoId=`+ this.selectedId, {
+      axios.get(`http://47.96.21.194:8102/equip/query/createTable1?fileInfoId=`+ this.selectedId, {
         responseType: 'blob', // 设置响应类型为 blob
         headers: {
           // 'Content-Type': 'application/x-www-form-urlencoded',application/octet-stream
@@ -360,10 +370,12 @@ export default {
     },
     // 电厂格式化显示
     factory(row){
+      // console.log(row,"row");
       if (row.success) {
         let option = sysOptions.find(function(option){ 
           return option.value === row.response.data.factory;
         });
+        console.log(option,"option");
         return option ? option.label : '';
       } else {
         return '';

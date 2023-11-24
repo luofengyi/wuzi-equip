@@ -7,7 +7,7 @@ const protocol = window.location.protocol;
 // const host = 'localhost:8081';
 // const host = '47.96.156.152:8081';测试服务器
 //const host = '10.169.146.103:8081';  //云桌面服务器ip
-const host = '119.91.200.89:8081';
+const host = '47.96.21.194:8102';
 // const baseUrl = protocol + '//' + host;
 const baseUrl = '';
 

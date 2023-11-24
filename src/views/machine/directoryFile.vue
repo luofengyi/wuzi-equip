@@ -1,7 +1,7 @@
 <template>
     <el-container>
-         <el-header height="160px">
-    <div>
+     <el-header height="160px">
+       <div>
         <!-- 表头 上传文件 -->
         <div class="box">
           <div tabindex="0" class="el-upload el-upload--text left-box" style="height: 30px">
@@ -38,12 +38,18 @@
         </div>
      </div>
      </el-header>
-       <el-container>
-        <el-aside width="200px">
-            <el-tree :data="data" :props="defaultProps" @node-click="handleNodeClick"></el-tree>
-        </el-aside>
-        <el-main>Main</el-main>
-      </el-container>
+     <el-main>
+        <!-- <el-tree :data="data" :props="defaultProps" @node-click="handleNodeClick"></el-tree> -->
+        <div class="box2">
+            <el-tree
+            class="tree"
+            :data="data"
+            :props="defaultProps"
+            ref="tree">
+        </el-tree>
+        </div>
+     </el-main>
+            
      </el-container>
 </template>
 
@@ -195,7 +201,25 @@ export default {
         font-size: 14px;
     }
 }
+.tree{
+    border-radius: 4px;
+    background-color: white;
+}
+.box2 {
+    // display: flex;
+    flex-direction: row;
+    padding: 10px;
+    height: 85%;
+    margin-top: 0px;
+    border: 1px solid #cccccc;
+    border-radius: 4px;
+    background-color: #e5edf8; 
+}
 .el-header{
+    text-align: center;
+     height:100%;
+}
+.el-main{
     text-align: center;
      height:100%;
 }
@@ -204,15 +228,6 @@ export default {
     color: #333;
     text-align: center;
     line-height: 200px;
-    margin-bottom: 10px;
-    border: 1px solid #cccccc;
-    border-radius: 4px;
- }
-  .el-main{
-     background-color: #eaedf1;
-    color: #333;
-    text-align: center;
-    line-height: 160px;
     margin-bottom: 10px;
     border: 1px solid #cccccc;
     border-radius: 4px;

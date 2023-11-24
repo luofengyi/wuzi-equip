@@ -275,7 +275,7 @@ export default {
       }
     },
     async downloadFile(action) {
-      axios.get(`http://119.91.200.89:8081/highlight/downLoad`, {
+      axios.get(`http://47.96.21.194:8102/highlight/downLoad`, {
         responseType: 'blob', // 设置响应类型为 blob
         headers: {
           // 'Content-Type': 'application/x-www-form-urlencoded',application/octet-stream

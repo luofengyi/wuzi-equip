@@ -413,7 +413,7 @@ export default {
     },
     // 下载正则化模板
     async downloadTemplate(scope) {
-      axios.get(`http://119.91.200.89:8081/equipRule/downloadRuleTemplate`, {
+      axios.get(`http://47.96.21.194:8102/equipRule/downloadRuleTemplate`, {
         responseType: 'blob', // 设置响应类型为 blob
         headers: {
           // 'Content-Type': 'application/x-www-form-urlencoded',application/octet-stream
