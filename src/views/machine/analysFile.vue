@@ -168,7 +168,7 @@ export default {
     return {
       files: [], //文件列表
       directory: false, // 是否支持上传文件夹
-      postAction: "/equip/analys/entire",
+      postAction: "/equip/classify/classify",
       sysType:'Q1',
       sysTypeOptions:sysOptions,
       tableData1: [],
@@ -220,10 +220,10 @@ export default {
       let input = this.$refs.upload.$el.querySelector("input");
       input.directory = true;
       input.webkitdirectory = true;
-      this.directory = true;
+      this.directory = true;     
       input.onclick = null;
       input.click();
-      input.onclick = (e) => {
+      input.onclick = (e) => {        
         this.directory = false;
         input.directory = false;
         input.webkitdirectory = false;
