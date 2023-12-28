@@ -118,7 +118,7 @@
               <a :href="scope.row.response.wordPath" target="_blank"> 下载 </a>
             </el-button>
             <el-button type="danger" size="mini" @click.prevent="$refs.upload.remove(scope.row)">移除</el-button>
-            <!-- <el-button 
+            <el-button 
               v-show="scope.row.response.status === 10000" 
               type="success" 
               size="mini"
@@ -129,7 +129,7 @@
               type="info" 
               size="mini"
               @click="downloadFile(scope.row.response.data.fileInfoId)"
-            >下载</el-button> -->
+            >下载</el-button>
           </template>
         </el-table-column>
       </el-table>
@@ -176,7 +176,6 @@ export default {
       selectedInfo: [], // 设备编码识别及信息表中选中的文件的，共给下载信息表
       dialog1Visible: false,
       selectedId:0,
-      fileList:[]
     };
   },
   computed: {
@@ -201,24 +200,15 @@ export default {
       return num;
     },
   },
-  watch:{
-    files(newVal){
-       this.fileList = newVal;
-       this.fileList = this.fileList.map((item)=>item.file);
-      console.log(this.fileList);
-    }
-  },
   methods: {
     // 自定义文件上传操作
     async submitUpload(file, component) {
-      console.log(file.file);
       let formData = new FormData();
       formData.append("files", file.file);
       formData.append("fac",this.sysType);
       formData.append("type", 0);
       let xhr = new XMLHttpRequest();
       xhr.open("POST", file.postAction);
-      console.log("xhr",xhr);
       return await component.uploadXhr(xhr, file, formData);
     },
     // 上传文件夹
@@ -370,12 +360,10 @@ export default {
     },
     // 电厂格式化显示
     factory(row){
-      // console.log(row,"row");
       if (row.success) {
         let option = sysOptions.find(function(option){ 
           return option.value === row.response.data.factory;
         });
-        console.log(option,"option");
         return option ? option.label : '';
       } else {
         return '';
