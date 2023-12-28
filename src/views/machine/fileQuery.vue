@@ -375,7 +375,7 @@ export default {
         },
       }).then(response => {
         console.log(response, "res",response.headers);
-        download(response,this.getFileName(response.headers['content-disposition']))
+        download(response.data,this.getFileName(response.headers['content-disposition']))
       }).catch(error => {
         console.error(error);
       });
@@ -391,7 +391,7 @@ export default {
         },
       }).then(response => {
         console.log(response, "res",response.headers);
-        download(response,this.getFileName(response.headers['content-disposition']))
+        download(response.data,this.getFileName(response.headers['content-disposition']))
       }).catch(error => {
         console.error(error);
       });
@@ -409,7 +409,7 @@ export default {
         }
       }).then(response => {
         console.log(response, "res");
-        download(response,this.getFileName(response.headers['content-disposition']))
+        download(response.data,this.getFileName(response.headers['content-disposition']))
       }).catch(error => {
         console.error(error);
       });

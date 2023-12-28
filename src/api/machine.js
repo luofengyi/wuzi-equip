@@ -306,6 +306,13 @@ export function getRules(params) {
         }
     });
 }
+// 筛选查询已有分类规则（不传参即为查所有）
+export function getClassifyRules() {
+    return request({
+        url: '/equip/classify/getClassifyRule',
+        method: 'get',
+    });
+}
 // 添加新规则
 export function addRule(ruleParams) {
     return request({
@@ -317,7 +324,17 @@ export function addRule(ruleParams) {
         }
     });
 }
-
+// 添加新分类规则
+export function addClassifyRule(ruleParams) {
+    return request({
+        url: '/equip/classify/addClassifyRule',
+        method: 'post',
+        data: ruleParams,
+        headers: {
+            "Content-Type": "application/json"
+        }
+    });
+}
 // 更新正则规则
 export function regularConfig(ruleParams) {
     return request({
@@ -342,6 +359,16 @@ export function deleteConfig(ruleParams) {
     });
 }
 
+export function deleteClassifyRule(ruleParams) {
+    return request({
+        url: '/equip/classify/deleteClassifyRule',
+        method: 'post',
+        data: ruleParams,
+        headers: {
+            "Content-Type": "application/json"
+        }
+    });
+}
 // 获取日志数据
 export function getLogInfo(page) {
     return request({
