@@ -91,7 +91,7 @@ export default {
       },
       searchRules: {
         id: [
-          { required: true, message: '请输入规则id', trigger: 'blur' },
+          { required: false, message: '请输入规则id', trigger: 'blur' },
         ],
       },
       selection: [], // 选中的数据
@@ -192,12 +192,12 @@ export default {
         if (valid) {
           try {
             this.currentPage = 1;
-            var params = {
+            /* var params = {
               fac: this.searchForm.fac,
               state: this.searchForm.state,
               length: this.searchForm.length
-            };
-            const data = await getRules(params);
+            }; */
+            const data = await getClassifyRules();
             // console.log("data", data);
             if (data.status === 10000) {
               // 数组合并
@@ -241,7 +241,7 @@ export default {
               this.$message.success(data.data);
               this.queryRules();
             } else {
-              this.$message.error(data.msg);
+              this.$message.success(data.msg);
             }
           }
         });
@@ -285,7 +285,7 @@ export default {
             if (data.data != null) {
               this.$message.success(data.data);
             } else {
-              this.$message.error(data.msg);
+              this.$message.success(data.msg);
             }
           }
         }

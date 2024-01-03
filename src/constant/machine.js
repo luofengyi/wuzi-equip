@@ -11,4 +11,10 @@ export const sysOptions = [{
 }, {
     label: '方家山',
     value: 'FJS',
-}];
+}, {
+    label: '漳州',
+    value: 'ZZ',
+}, {
+    label: '福清',
+    value: 'FQ',
+},];

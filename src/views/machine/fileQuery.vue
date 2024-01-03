@@ -247,9 +247,11 @@ export default {
             let list = data.data;
             // 计算疑似比率并插入
             list = list.map((item) => {
-              let totalNum = item.faultNum + item.rightNum;
+              let faultNum = Number(item.faultNum);
+              let rightNum = Number(item.rightNum);
+              let totalNum = faultNum + rightNum;
               let FaultRate =
-                ((item.faultNum / totalNum) * 100).toFixed(2) + "%";
+                ((faultNum / totalNum) * 100).toFixed(2) + "%";
               item.faultRate = totalNum ? FaultRate : 0;
               return item;
             });
@@ -365,7 +367,7 @@ export default {
     handleFormatter(row, column) {
       if (column.property === "codeNum") {
         // 计算提取编码数
-        return row.rightNum + row.faultNum;
+        return Number(row.rightNum) + Number(row.faultNum);
       } else if (column.property === "fileSize") {
         // 计算文件大小
         let res = "";
