@@ -4,53 +4,33 @@
     <div class="box">
       <el-form :inline="true" :model="search">
         <el-form-item label="文件编码：">
-              <el-input v-model="search.code" placeholder="输入文件编码"></el-input>
+          <el-input v-model="search.code" placeholder="输入文件编码"></el-input>
         </el-form-item>
         <el-form-item style="margin-right:60px">
-              <el-button type="primary" @click="getDataByFileNum">文件编码查询</el-button>
+          <el-button type="primary" @click="getDataByFileNum">文件编码查询</el-button>
         </el-form-item>
         <el-form-item label="文件名：">
-              <el-input v-model="search.name" placeholder="输入文件名"></el-input>
+          <el-input v-model="search.name" placeholder="输入文件名"></el-input>
         </el-form-item>
         <el-form-item>
-              <el-button type="primary" @click="getDataByFileName">文件名查询</el-button>
+          <el-button type="primary" @click="getDataByFileName">文件名查询</el-button>
         </el-form-item>
         <el-form-item>
-              <el-button type="primary" @click="getData()">取消查询</el-button>
+          <el-button type="primary" @click="getData()">取消查询</el-button>
         </el-form-item>
       </el-form>
     </div>
 
     <!-- 文件表格 -->
     <div class="table-container">
-      <el-table
-        class="table"
-        ref="table"
-        :data="tableData"
-        highlight-current-row
-        empty-text="暂无文件上传"
-      >
-        <el-table-column
-          v-for="(column,index) in tableColumns"
-          :index="index"
-          :key="index"
-          :label="column.label"
-          :property="column.prop"
-          :min-width="column.minWidth"
-          align="center"
-        ></el-table-column>
+      <el-table class="table" ref="table" :data="tableData" highlight-current-row empty-text="暂无文件上传">
+        <el-table-column v-for="(column, index) in tableColumns" :index="index" :key="index" :label="column.label"
+          :property="column.prop" :min-width="column.minWidth" align="center"></el-table-column>
       </el-table>
       <div class="pagination">
-        <el-pagination
-          @current-change="handleCurrentChange"
-          :current-page="currentPage"
-          :page-size="20"
-          style="margin-top: 10px; float: right"
-          layout="slot, prev, pager, next"
-          :total="count"
-        >
-          <span style="font-size:14px;color:#666666;margin-right:20px"
-            >总数{{ count }}条
+        <el-pagination @current-change="handleCurrentChange" :current-page="currentPage" :page-size="20"
+          style="margin-top: 10px; float: right" layout="slot, prev, pager, next" :total="count">
+          <span style="font-size:14px;color:#666666;margin-right:20px">总数{{ count }}条
           </span>
         </el-pagination>
       </div>
@@ -59,7 +39,7 @@
 </template>
 
 <script>
-import { 
+import {
   getTotalResult,
   getTotalByFileNum,
   getTotalByFileName,
@@ -70,45 +50,45 @@ export default {
     return {
       search: {
         code: "",
-        name : "",
+        name: "",
       },
-      tableColumns:[
+      tableColumns: [
         {
-          label:'电厂',
-          prop:'fac',
-          minWidth:'10%',
-        },{
-          label:'文件编码',
-          prop:'file_num',
-          minWidth:'20%',
-        },{
-          label:'文件名',
-          prop:'file_name',
-          minWidth:'20%',
-        },{
-          label:'版本号',
-          prop:'nuclear_version',
-          minWidth:'10%',
-        },{
-          label:'文件大小',
-          prop:'file_size',
-          minWidth:'10%',
-        },{
-          label:'提取编码数',
-          prop:'codeNum',
-          minWidth:'10%',
-        },{
-          label:'现有编码数',
-          prop:'right_num',
-          minWidth:'10%',
-        },{
-          label:'失效编码数',
-          prop:'fault_num',
-          minWidth:'10%',
-        },{
-          label:'疑似占比',
-          prop:'fault_per',
-          minWidth:'10%',
+          label: '电厂',
+          prop: 'fac',
+          minWidth: '10%',
+        }, {
+          label: '文件编码',
+          prop: 'file_num',
+          minWidth: '20%',
+        }, {
+          label: '文件名',
+          prop: 'file_name',
+          minWidth: '20%',
+        }, {
+          label: '版本号',
+          prop: 'nuclear_version',
+          minWidth: '10%',
+        }, {
+          label: '文件大小',
+          prop: 'file_size',
+          minWidth: '10%',
+        }, {
+          label: '提取编码数',
+          prop: 'codeNum',
+          minWidth: '10%',
+        }, {
+          label: '标准编码数',
+          prop: 'right_num',
+          minWidth: '10%',
+        }, {
+          label: '疑似编码数',
+          prop: 'fault_num',
+          minWidth: '10%',
+        }, {
+          label: '疑似占比',
+          prop: 'fault_per',
+          minWidth: '10%',
         },
       ],
       tableData: [],
@@ -219,6 +199,7 @@ export default {
 <style lang="less" scoped>
 // @import url("../style/mixin.less");
 @import url("../../assets/css/main.less");
+
 .box {
   position: relative;
   padding: 10px;
@@ -227,25 +208,28 @@ export default {
   border: 1px solid #cccccc;
   border-radius: 4px;
   background-color: #e5edf8;
+
   .el-form-item {
     margin: 28px 40px 30px 10px;
   }
 }
 
-.table-container{
+.table-container {
   padding: 10px;
   border: 1px solid #cccccc;
   border-radius: 4px;
   background-color: #e5edf8;
-  .table{
+
+  .table {
     height: 70vh;
-    overflow:scroll;
+    overflow: scroll;
   }
-  .pagination{
-    display: flex; 
+
+  .pagination {
+    display: flex;
     justify-content: center;
     align-items: center;
-    height:40px;
+    height: 40px;
     margin-top: 0px;
     background-color: #FFFFFF;
   }
@@ -271,6 +255,7 @@ export default {
   border-radius: 2px;
   cursor: default;
 }
+
 // .el-pager li {
 //   font-size: 14px;
 //   color: #666666;

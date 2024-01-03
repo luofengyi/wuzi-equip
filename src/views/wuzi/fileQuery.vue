@@ -25,126 +25,42 @@
 
     <!-- 文件表格 -->
     <div class="table-container">
-      <el-table
-        class="table"
-        ref="table"
-        :data="tableData.slice((currentPage-1)*pageSize,currentPage*pageSize)"
-        highlight-current-row
-        height="100%"
-        size="medium"
-        style="width: 100%"
-        @selection-change="handleSelectionChange"
-      >
+      <el-table class="table" ref="table" :data="tableData.slice((currentPage - 1) * pageSize, currentPage * pageSize)"
+        highlight-current-row height="100%" size="medium" style="width: 100%" @selection-change="handleSelectionChange">
         <el-table-column type="selection" min-width="5%"> </el-table-column>
-        <el-table-column
-          v-for="(column,index) in tableColumns"
-          :index="index"
-          :key="index"
-          :label="column.label"
-          :property="column.prop"
-          :min-width="column.minWidth"
-        ></el-table-column>
+        <el-table-column v-for="(column, index) in tableColumns" :index="index" :key="index" :label="column.label"
+          :property="column.prop" :min-width="column.minWidth"></el-table-column>
       </el-table>
       <div class="pagination">
-        <el-pagination
-          @size-change="handleSizeChange"
-          @current-change="handleCurrentChange"
-          :current-page="currentPage"
-          :page-size ="pageSize"
-          layout="slot, prev, pager, next"
-          :total="count"
-        >
-          <span style="font-size:14px;color:#666666;margin-right:20px"
-            >总数{{ count }}条</span
-          >
+        <el-pagination @size-change="handleSizeChange" @current-change="handleCurrentChange" :current-page="currentPage"
+          :page-size="pageSize" layout="slot, prev, pager, next" :total="count">
+          <span style="font-size:14px;color:#666666;margin-right:20px">总数{{ count }}条</span>
         </el-pagination>
       </div>
     </div>
 
     <!-- 查看选中文件中的物资编码识别及信息表（表一） -->
-    <el-dialog
-      class="dialog"
-      title="物资编码识别及信息表"
-      :visible.sync="dialog1Visible"
-      width="90%"
-    >
+    <el-dialog class="dialog" title="物资编码识别及信息表" :visible.sync="dialog1Visible" width="90%">
       <el-table id="table1" :data="tableData1" style="width: 100%">
-        <el-table-column
-          property="fac"
-          label="电厂"
-          min-width="5%"
-        ></el-table-column>
-        <el-table-column
-          property="file_name"
-          label="文件名"
-          min-width="10%"
-        ></el-table-column>
-        <el-table-column
-          property="file_size"
-          label="文件大小"
-          min-width="5%"
-        ></el-table-column>
-        <el-table-column
-          property="code"
-          label="物资编码"
-          min-width="5%"
-        ></el-table-column>
-        <el-table-column
-          property="state"
-          label="识别状态分类"
-          min-width="5%"
-        ></el-table-column>
-        <el-table-column
-          property="correct_code"
-          label="纠错推荐"
-          min-width="15%"
-        ></el-table-column>
+        <el-table-column property="fac" label="电厂" min-width="5%"></el-table-column>
+        <el-table-column property="file_name" label="文件名" min-width="10%"></el-table-column>
+        <el-table-column property="file_size" label="文件大小" min-width="5%"></el-table-column>
+        <el-table-column property="code" label="物资编码" min-width="5%"></el-table-column>
+        <el-table-column property="state" label="识别状态分类" min-width="5%"></el-table-column>
+        <el-table-column property="correct_code" label="纠错推荐" min-width="15%"></el-table-column>
       </el-table>
     </el-dialog>
 
     <!-- 查看选中文件中的物资编码识别结果统计表（表二） -->
-    <el-dialog
-      class="dialog"
-      title="物资编码识别结果统计表"
-      :visible.sync="dialog2Visible"
-      width="64%"
-    >
+    <el-dialog class="dialog" title="物资编码识别结果统计表" :visible.sync="dialog2Visible" width="64%">
       <el-table id="table2" :data="tableData2" style="width: 100%">
-        <el-table-column
-          property="fac"
-          label="电厂"
-          min-width="10%"
-        ></el-table-column>
-        <el-table-column
-          property="file_name"
-          label="文件名"
-          min-width="20%"
-        ></el-table-column>
-        <el-table-column
-          property="file_size"
-          label="文件大小"
-          min-width="10%"
-        ></el-table-column>
-        <el-table-column
-          :formatter="codeNum"
-          label="提取编码数"
-          min-width="10%"
-        ></el-table-column>
-        <el-table-column
-          property="right_num"
-          label="现有编码数"
-          min-width="10%"
-        ></el-table-column>
-        <el-table-column
-          property="fault_num"
-          label="失效编码数"
-          min-width="10%"
-        ></el-table-column>
-        <el-table-column
-          property="fault_per"
-          label="失效占比"
-          min-width="10%"
-        ></el-table-column>
+        <el-table-column property="fac" label="电厂" min-width="10%"></el-table-column>
+        <el-table-column property="file_name" label="文件名" min-width="20%"></el-table-column>
+        <el-table-column property="file_size" label="文件大小" min-width="10%"></el-table-column>
+        <el-table-column :formatter="codeNum" label="提取编码数" min-width="10%"></el-table-column>
+        <el-table-column property="right_num" label="标准编码数" min-width="10%"></el-table-column>
+        <el-table-column property="fault_num" label="疑似编码数" min-width="10%"></el-table-column>
+        <el-table-column property="fault_per" label="疑似占比" min-width="10%"></el-table-column>
       </el-table>
     </el-dialog>
   </div>
@@ -213,22 +129,22 @@ export default {
           gpFB_num: "0",
         },
       ],
-      tableColumns:[{
-        label:'物资编码',
-        prop:'code',
-        minWidth:'15%',
-      },{
-        label:'文件名',
-        prop:'file_name',
-        minWidth:'30%',
-      },{
-        label:'文件编码',
-        prop:'file_num',
-        minWidth:'15%',
-      },{
-        label:'出现次数',
-        prop:'times',
-        minWidth:'10%',
+      tableColumns: [{
+        label: '物资编码',
+        prop: 'code',
+        minWidth: '15%',
+      }, {
+        label: '文件名',
+        prop: 'file_name',
+        minWidth: '30%',
+      }, {
+        label: '文件编码',
+        prop: 'file_num',
+        minWidth: '15%',
+      }, {
+        label: '出现次数',
+        prop: 'times',
+        minWidth: '10%',
       }],
       selection: [], // 选中的数据
       selectionAll: [], // 选中全部的数据
@@ -239,7 +155,7 @@ export default {
       count: 0,
       currentPage: 1,
       pageSize: 15,
-      selectedName:0,
+      selectedName: 0,
     };
   },
   components: {},
@@ -455,15 +371,15 @@ export default {
         this.$message.error("请选择文件");
       }
     },
-  
+
     // 选中状态改变
     handleSelectionChange(val) {
       console.log("选中的数据", val);
       this.selection = val.map((item) => item.file_name);
-      if(val.length===1){
-        this.selectedName =  this.selection[0];
+      if (val.length === 1) {
+        this.selectedName = this.selection[0];
       }
-      console.log(val[0],"awdwx",this.selectedName);
+      console.log(val[0], "awdwx", this.selectedName);
     },
     // 下载操作
     handelDownload(row) {
@@ -472,12 +388,12 @@ export default {
     },
     // 初始页currentPage、初始每页数据数pagesize和数据data
     handleSizeChange: function (size) {
-            this.pageSize = size;
-            console.log(this.pageSize)  //每页下拉显示数据
+      this.pageSize = size;
+      console.log(this.pageSize)  //每页下拉显示数据
     },
-    handleCurrentChange: function(currentPage){
-            this.currentPage = currentPage;
-            console.log(this.currentPage)  //点击第几页
+    handleCurrentChange: function (currentPage) {
+      this.currentPage = currentPage;
+      console.log(this.currentPage)  //点击第几页
     },
     // 计算提取编码数
     codeNum(row, column) {
@@ -489,6 +405,7 @@ export default {
 
 <style lang="less" scoped>
 @import url("../../assets/css/main.less");
+
 .box {
   position: relative;
   padding: 0px;
@@ -496,29 +413,34 @@ export default {
   border: 1px solid #cccccc;
   border-radius: 4px;
   background-color: #e5edf8;
+
   .el-form-item {
     margin: 20px 40px 10px 20px;
   }
 }
-.table-container{
+
+.table-container {
   padding: 10px;
   border: 1px solid #cccccc;
   border-radius: 4px;
   background-color: #e5edf8;
-  .table{
+
+  .table {
     height: 60vh;
     border-radius: 4px;
-    overflow:scroll;
+    overflow: scroll;
   }
-  .pagination{
-    display: flex; 
+
+  .pagination {
+    display: flex;
     justify-content: center;
     align-items: center;
-    height:40px;
+    height: 40px;
     margin-top: 0px;
     background-color: #FFFFFF;
   }
 }
+
 //数据表格表头选框
 .el-checkbox__input.is-disabled .el-checkbox__inner {
   background-color: #ffffff;

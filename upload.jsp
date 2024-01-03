@@ -104,13 +104,13 @@
 						<span>提取编码数</span>
 					</th>
 					<th width="10%">
-						<span>现有编码数</span>
+						<span>标准编码数</span>
 					</th>
 					<th width="10%">
-						<span>失效编码数</span>
+						<span>疑似编码数</span>
 					</th>
 					<th width="10%">
-						<span>失效占比</span>
+						<span>疑似占比</span>
 					</th>
 					<!-- <th width="10%">
 						<span>推荐编码数</span>
@@ -591,7 +591,7 @@
 						<th>提取编码数</th>
 						<th>现有编码数</th>
 						<th>失效编码数</th>
-						<th>失效占比</th>
+						<th>疑似占比</th>
 						<!-- <th>推荐编码数</th> -->
 						<th>全部冻结（工厂级）</th>
 						<th>冻结采购（工厂级）</th>

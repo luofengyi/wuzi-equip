@@ -3,20 +3,9 @@
     <!-- 表头 上传文件 -->
     <div class="box">
       <div tabindex="0" class="el-upload el-upload--text left-box" style="height: 30px">
-        <file-upload
-          class="el-upload__input" 
-          ref="upload"
-          :multiple="true" 
-          :drop="true" 
-          :add-index="addIndex" 
-          v-model="files"
-          :thread="3" 
-          :timeout="600 * 1000" 
-          :directory="directory" 
-          :postAction="postAction" 
-          :custom-action="submitUpload"
-          @input-file="inputFile"
-        >
+        <file-upload class="el-upload__input" ref="upload" :multiple="true" :drop="true" :add-index="addIndex"
+          v-model="files" :thread="3" :timeout="600 * 1000" :directory="directory" :postAction="postAction"
+          :custom-action="submitUpload" @input-file="inputFile">
           <div :class="{
             'el-upload-dragger': true,
             'upload-box': true,
@@ -34,8 +23,8 @@
         <label class="el-button el-button--default" @click="onAddFolder">
           <span>选择文件夹</span>
         </label>
-        <label v-if="failFileNum === 0" class="el-button el-button--default" type="primary" round :disabled="files.length == 0"
-          @click.prevent="$refs.upload.active = true">
+        <label v-if="failFileNum === 0" class="el-button el-button--default" type="primary" round
+          :disabled="files.length == 0" @click.prevent="$refs.upload.active = true">
           <span>解析所有</span>
         </label>
         <label class="el-button el-button--default" type="warning" round :disabled="files.length == 0"
@@ -68,16 +57,10 @@
 
     <!-- 表格 展示数据-->
     <div class="table-container">
-      <el-table class="table" 
-        :data="files" 
-        highlight-current-row 
-        size="medium" 
-        max-height="580"
-        empty-text="暂无数据上传" 
-      >
+      <el-table class="table" :data="files" highlight-current-row size="medium" max-height="580" empty-text="暂无数据上传">
         <el-table-column property="response.data.factory" label="电厂" min-width="10%" align="center"></el-table-column>
-        <el-table-column :formatter="fileName" label="文件名" min-width="10%"
-          :show-overflow-tooltip="true" align="center"></el-table-column>
+        <el-table-column :formatter="fileName" label="文件名" min-width="10%" :show-overflow-tooltip="true"
+          align="center"></el-table-column>
         <el-table-column :formatter="fileSize" label="文件大小" min-width="10%" align="center">
           <template slot-scope="scope">
             {{ (scope.row.size / 1024 / 1024).toFixed(2) }} MB
@@ -110,7 +93,7 @@
         <el-table-column :formatter="codeNum" label="提取编码数" min-width="10%" align="center"></el-table-column>
         <el-table-column property="response.data.rightNum" label="现有编码数" min-width="10%" align="center"></el-table-column>
         <el-table-column property="response.data.faultNum" label="失效编码数" min-width="10%" align="center"></el-table-column>
-        <el-table-column :formatter="faultRate" label="失效占比" min-width="10%" align="center"></el-table-column>
+        <el-table-column :formatter="faultRate" label="疑似占比" min-width="10%" align="center"></el-table-column>
         <el-table-column label="操作" min-width="15%" align="center">
           <template slot-scope="scope">
             <el-button @click.prevent="
@@ -169,9 +152,9 @@
         <el-table-column property="file_name" label="文件名" min-width="10%"></el-table-column>
         <el-table-column property="file_size" label="文件大小" min-width="10%"></el-table-column>
         <el-table-column :formatter="codeNum" label="提取编码数" min-width="10%"></el-table-column>
-        <el-table-column property="right_num" label="现有编码数" min-width="10%"></el-table-column>
-        <el-table-column property="fault_num" label="失效编码数" min-width="10%"></el-table-column>
-        <el-table-column property="fault_per" label="失效占比" min-width="10%"></el-table-column>
+        <el-table-column property="right_num" label="标准编码数" min-width="10%"></el-table-column>
+        <el-table-column property="fault_num" label="疑似编码数" min-width="10%"></el-table-column>
+        <el-table-column property="fault_per" label="疑似占比" min-width="10%"></el-table-column>
       </el-table>
       <div slot="footer" class="dialog-footer">
         <el-button @click="dialog2Visible = false">取 消</el-button>
@@ -232,18 +215,18 @@ export default {
         width: "",
         formatter: "",
       }, {
-        label: "现有编码数",
+        label: "标准编码数",
         prop: "rightNum",
         width: "",
         formatter: "",
       }, {
-        label: "失效编码数",
+        label: "疑似编码数",
         prop: "faultNum",
         width: "",
         formatter: "",
       },
       {
-        label: "失效占比",
+        label: "疑似占比",
         prop: "faultRate",
         width: "",
       },
@@ -532,7 +515,7 @@ export default {
       }
 
     },
-    // 计算失效占比
+    // 计算疑似占比
     faultRate(row, column) {
       let totalNum = 0;
       if (row.success) {
@@ -563,6 +546,7 @@ export default {
 
 <style lang="less" scoped>
 @import url("../../assets/css/main.less");
+
 .box {
   display: flex;
   flex-direction: row;
@@ -586,6 +570,7 @@ export default {
     font-size: 14px;
   }
 }
+
 .table-container {
   height: 80%;
   padding: 10px;

@@ -2,136 +2,57 @@
   <div>
     <!-- 搜索框和按钮 -->
     <div class="box">
-      <el-form
-        :inline="true"
-        :model="search"
-      >
-        <el-form-item
-          label="设备编码："
-          style="margin-right:0px"
-        >
-          <el-input
-            v-model="search.code"
-            placeholder="输入设备编码"
-          ></el-input>
+      <el-form :inline="true" :model="search">
+        <el-form-item label="设备编码：" style="margin-right:0px">
+          <el-input v-model="search.code" placeholder="输入设备编码"></el-input>
         </el-form-item>
         <el-form-item>
-          <el-button
-            type="primary"
-            @click="getData"
-          >查询</el-button>
+          <el-button type="primary" @click="getData">查询</el-button>
         </el-form-item>
         <el-form-item label="选中设备编码识别及信息表">
-          <el-button
-            type="primary"
-            @click="getData1('view')"
-          > 查看 </el-button>
-          <el-button
-            type="success"
-            @click="downloadTable1()"
-          > 下载 </el-button>
+          <el-button type="primary" @click="getData1('view')"> 查看 </el-button>
+          <el-button type="success" @click="downloadTable1()"> 下载 </el-button>
         </el-form-item>
         <el-form-item label="选中设备编码识别结果统计表">
-          <el-button
-            type="primary"
-            @click="getData2('view')"
-          > 查看 </el-button>
-          <el-button
-            type="success"
-            @click="downloadTable2()"
-          > 下载 </el-button>
+          <el-button type="primary" @click="getData2('view')"> 查看 </el-button>
+          <el-button type="success" @click="downloadTable2()"> 下载 </el-button>
         </el-form-item>
         <el-form-item label="选中标注文件">
-          <el-button
-            type="success"
-            @click="downloadFile()"
-          > 下载 </el-button>
+          <el-button type="success" @click="downloadFile()"> 下载 </el-button>
         </el-form-item>
       </el-form>
     </div>
 
     <!-- 文件表格 -->
     <div class="table-container">
-      <el-table
-        class="table"
-        ref="table"
-        :data="tableData.slice((currentPage-1)*pageSize,currentPage*pageSize)"
-        highlight-current-row
-        @selection-change="handleSelectionChange"
-      >
-        <el-table-column
-          type="selection"
-          min-width="5%"
-        > </el-table-column>
-        <el-table-column
-          v-for="(column,index) in filesTableColumns"
-          :index="index"
-          :key="index"
-          :label="column.label"
-          :property="column.prop"
-          :min-width="column.minWidth"
-          align="center"
-        ></el-table-column>
+      <el-table class="table" ref="table" :data="tableData.slice((currentPage - 1) * pageSize, currentPage * pageSize)"
+        highlight-current-row @selection-change="handleSelectionChange">
+        <el-table-column type="selection" min-width="5%"> </el-table-column>
+        <el-table-column v-for="(column, index) in filesTableColumns" :index="index" :key="index" :label="column.label"
+          :property="column.prop" :min-width="column.minWidth" align="center"></el-table-column>
       </el-table>
       <div class="pagination">
-        <el-pagination
-          @size-change="handleSizeChange"
-          @current-change="handleCurrentChange"
-          :current-page="currentPage"
-          :page-size="pageSize"
-          layout="slot, prev, pager, next"
-          :total="count"
-        >
+        <el-pagination @size-change="handleSizeChange" @current-change="handleCurrentChange" :current-page="currentPage"
+          :page-size="pageSize" layout="slot, prev, pager, next" :total="count">
           <span style="font-size:14px;color:#666666;margin-right:20px">总数{{ count }}条</span>
         </el-pagination>
       </div>
     </div>
 
     <!-- 查看选中文件中的设备编码识别及信息表（表一） -->
-    <el-dialog
-      class="dialog"
-      title="设备编码识别及信息表"
-      :visible.sync="dialog1Visible"
-      width="90%"
-    >
-      <el-table
-        :data="tableData1"
-        style="width: 100%"
-      >
-        <el-table-column
-          v-for="(column,index) in infoTableColumns"
-          :index="index"
-          :key="index"
-          :label="column.label"
-          :property="column.prop"
-          :min-width="column.minWidth"
-          align="center"
-        ></el-table-column>
+    <el-dialog class="dialog" title="设备编码识别及信息表" :visible.sync="dialog1Visible" width="90%">
+      <el-table :data="tableData1" style="width: 100%">
+        <el-table-column v-for="(column, index) in infoTableColumns" :index="index" :key="index" :label="column.label"
+          :property="column.prop" :min-width="column.minWidth" align="center"></el-table-column>
       </el-table>
     </el-dialog>
 
     <!-- 查看选中文件中的设备编码识别结果统计表（表二） -->
-    <el-dialog
-      class="dialog"
-      title="设备编码识别结果统计表"
-      :visible.sync="dialog2Visible"
-      width="90%"
-    >
-      <el-table
-        :data="tableData2"
-        style="width: 100%"
-      >
-        <el-table-column
-          v-for="(column,index) in resultTableColumns"
-          :index="index"
-          :key="index"
-          :label="column.label"
-          :property="column.prop"
-          :min-width="column.minWidth"
-          :show-overflow-tooltip="true"
-          :formatter="handleFormatter"
-          align="center"
-        ></el-table-column>
+    <el-dialog class="dialog" title="设备编码识别结果统计表" :visible.sync="dialog2Visible" width="90%">
+      <el-table :data="tableData2" style="width: 100%">
+        <el-table-column v-for="(column, index) in resultTableColumns" :index="index" :key="index" :label="column.label"
+          :property="column.prop" :min-width="column.minWidth" :show-overflow-tooltip="true" :formatter="handleFormatter"
+          align="center"></el-table-column>
       </el-table>
     </el-dialog>
   </div>
@@ -221,15 +142,15 @@ export default {
         prop: "codeNum",
         minWidth: "10%",
       }, {
-        label: "现有编码数",
+        label: "标准编码数",
         prop: "rightNum",
         minWidth: "10%",
       }, {
-        label: "失效编码数",
+        label: "疑似编码数",
         prop: "faultNum",
         minWidth: "10%",
       }, {
-        label: "失效占比",
+        label: "疑似占比",
         prop: "faultRate",
         minWidth: "10%",
       }],
@@ -239,7 +160,7 @@ export default {
       count: 0,
       currentPage: 1,
       pageSize: 15,
-      selectedId:0,
+      selectedId: 0,
     };
   },
   methods: {
@@ -367,15 +288,15 @@ export default {
     // 下载表格1
     async downloadTable1(action) {
       // console.log(this.selectedId);
-      axios.get(`http://47.96.21.194:8102/equip/query/createTable1?fileInfoId=`+this.selectedId, {
+      axios.get(`http://47.96.21.194:8102/equip/query/createTable1?fileInfoId=` + this.selectedId, {
         responseType: 'blob', // 设置响应类型为 blob
         headers: {
           // 'Content-Type': 'application/x-www-form-urlencoded',application/octet-stream
           'Accept': '*/*'
         },
       }).then(response => {
-        console.log(response, "res",response.headers);
-        download(response.data,this.getFileName(response.headers['content-disposition']))
+        console.log(response, "res", response.headers);
+        download(response.data, this.getFileName(response.headers['content-disposition']))
       }).catch(error => {
         console.error(error);
       });
@@ -383,15 +304,15 @@ export default {
     // 下载表格2
     async downloadTable2(action) {
       // console.log(this.selectedId);
-      axios.get(`http://47.96.21.194:8102/equip/query/createTable2?fileInfoId=`+this.selectedId, {
+      axios.get(`http://47.96.21.194:8102/equip/query/createTable2?fileInfoId=` + this.selectedId, {
         responseType: 'blob', // 设置响应类型为 blob
         headers: {
           // 'Content-Type': 'application/x-www-form-urlencoded',application/octet-stream
           'Accept': '*/*'
         },
       }).then(response => {
-        console.log(response, "res",response.headers);
-        download(response.data,this.getFileName(response.headers['content-disposition']))
+        console.log(response, "res", response.headers);
+        download(response.data, this.getFileName(response.headers['content-disposition']))
       }).catch(error => {
         console.error(error);
       });
@@ -409,7 +330,7 @@ export default {
         }
       }).then(response => {
         console.log(response, "res");
-        download(response.data,this.getFileName(response.headers['content-disposition']))
+        download(response.data, this.getFileName(response.headers['content-disposition']))
       }).catch(error => {
         console.error(error);
       });
@@ -423,7 +344,7 @@ export default {
     handleSelectionChange(val) {
       console.log("选中的数据", val);
       this.selection = val.map((item) => item.fileInfoId);
-      if(val.length===1){
+      if (val.length === 1) {
         this.selectedId = this.selection[0];
       }
       // console.log(val.fileInfoId,"awdwx",this.selectedId);
@@ -464,6 +385,7 @@ export default {
 
 <style lang="less" scoped>
 @import url("../../assets/css/main.less");
+
 .box {
   position: relative;
   padding: 0px;
@@ -471,19 +393,23 @@ export default {
   border: 1px solid #cccccc;
   border-radius: 4px;
   background-color: #e5edf8;
+
   .el-form-item {
     margin: 20px 40px 10px 20px;
   }
 }
+
 .table-container {
   padding: 10px;
   border: 1px solid #cccccc;
   border-radius: 4px;
   background-color: #e5edf8;
+
   .el-table {
     height: 70vh;
     overflow: scroll;
   }
+
   .pagination {
     display: flex;
     justify-content: center;
@@ -493,6 +419,7 @@ export default {
     background-color: #ffffff;
   }
 }
+
 //数据表格表头选框
 .el-checkbox__input.is-disabled .el-checkbox__inner {
   background-color: #ffffff;

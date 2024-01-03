@@ -3,19 +3,9 @@
     <!-- 表头 上传文件 -->
     <div class="box">
       <div class="el-upload el-upload--text left-box">
-        <file-upload
-          class="el-upload__input" 
-          ref="upload"
-          :multiple="true" 
-          :drop="true" 
-          :add-index="false" 
-          v-model="files"
-          :thread="3" 
-          :timeout="600 * 1000" 
-          :directory="directory" 
-          :postAction="postAction" 
-          :custom-action="submitUpload"
-        >
+        <file-upload class="el-upload__input" ref="upload" :multiple="true" :drop="true" :add-index="false"
+          v-model="files" :thread="3" :timeout="600 * 1000" :directory="directory" :postAction="postAction"
+          :custom-action="submitUpload">
           <div :class="{
             'el-upload-dragger': true,
             'upload-box': true,
@@ -28,12 +18,7 @@
       </div>
       <div class="right-box">
         <el-select class="sysSelection" v-model="sysType" placeholder="电厂类型">
-          <el-option
-            v-for="item in sysTypeOptions"
-            :key="item.value"
-            :label="item.label"
-            :value="item.value"
-          ></el-option>
+          <el-option v-for="item in sysTypeOptions" :key="item.value" :label="item.label" :value="item.value"></el-option>
         </el-select>
         <label class="el-button el-button--default" for="file">
           <span for="file">选择文件</span>
@@ -62,18 +47,12 @@
 
     <!-- 表格 展示数据-->
     <div class="table-container">
-      <el-table 
-        class="table" 
-        :data="files" 
-        highlight-current-row 
-        size="medium" 
-        max-height="580"
-        empty-text="暂无数据上传" 
-        @select="selectChange"
-      >
+      <el-table class="table" :data="files" highlight-current-row size="medium" max-height="580" empty-text="暂无数据上传"
+        @select="selectChange">
         <el-table-column type="selection" min-width="5%" :selectable="selectRow" align="center"></el-table-column>
-        <el-table-column :formatter="factory" label="电厂"  min-width="8%" align="center"></el-table-column>
-        <el-table-column :formatter="fileName" label="文件名" min-width="10%" :show-overflow-tooltip="true" align="center"></el-table-column>
+        <el-table-column :formatter="factory" label="电厂" min-width="8%" align="center"></el-table-column>
+        <el-table-column :formatter="fileName" label="文件名" min-width="10%" :show-overflow-tooltip="true"
+          align="center"></el-table-column>
         <el-table-column :formatter="fileSize" label="文件大小" min-width="10%" align="center">
           <template slot-scope="scope">
             {{ (scope.row.size / 1024 / 1024).toFixed(2) }} MB
@@ -81,7 +60,8 @@
         </el-table-column>
         <el-table-column label="上传进度" min-width="10%" align="center">
           <template slot-scope="scope">
-            <el-progress color="#5fb878" :text-inside="true" :stroke-width="20" :percentage="Number(scope.row.progress)"></el-progress>
+            <el-progress color="#5fb878" :text-inside="true" :stroke-width="20"
+              :percentage="Number(scope.row.progress)"></el-progress>
           </template>
         </el-table-column>
         <el-table-column label="当前状态" min-width="10%" align="center">
@@ -96,40 +76,23 @@
           </template>
         </el-table-column>
         <el-table-column :formatter="codeNum" label="提取编码数" min-width="8%" align="center"></el-table-column>
-        <el-table-column prop="response.data.rightNum" label="现有编码数" min-width="8%" align="center"></el-table-column>
-        <el-table-column prop="response.data.faultNum" label="失效编码数" min-width="8%" align="center"></el-table-column>
-        <el-table-column :formatter="faultRate" label="失效占比" min-width="8%" align="center"></el-table-column>
+        <el-table-column prop="response.data.rightNum" label="标准编码数" min-width="8%" align="center"></el-table-column>
+        <el-table-column prop="response.data.faultNum" label="疑似编码数" min-width="8%" align="center"></el-table-column>
+        <el-table-column :formatter="faultRate" label="疑似占比" min-width="8%" align="center"></el-table-column>
         <el-table-column label="操作" min-width="15%" align="center">
           <template slot-scope="scope">
-            <el-button 
-              v-if="scope.row.active" 
-              type="warning" 
-              size="mini" 
-              @click.prevent="handleSingleAnalys('cancel',scope.row)"
-            >取消</el-button>
-            <el-button  
-              v-else 
-              v-show="scope.row.response.success != true" 
-              type="primary" 
-              size="mini" 
-              @click.prevent="handleSingleAnalys('analys',scope.row)"
-            >解析</el-button>
+            <el-button v-if="scope.row.active" type="warning" size="mini"
+              @click.prevent="handleSingleAnalys('cancel', scope.row)">取消</el-button>
+            <el-button v-else v-show="scope.row.response.success != true" type="primary" size="mini"
+              @click.prevent="handleSingleAnalys('analys', scope.row)">解析</el-button>
             <el-button size="mini" v-show="scope.row.response.wordPath">
               <a :href="scope.row.response.wordPath" target="_blank"> 下载 </a>
             </el-button>
             <el-button type="danger" size="mini" @click.prevent="$refs.upload.remove(scope.row)">移除</el-button>
-            <el-button 
-              v-show="scope.row.response.status === 10000" 
-              type="success" 
-              size="mini"
-              @click="openInfoTable(scope.row.response.data.fileInfoId)"
-            >查看</el-button>
-            <el-button 
-              v-show="scope.row.response.status === 10000"
-              type="info" 
-              size="mini"
-              @click="downloadFile(scope.row.response.data.fileInfoId)"
-            >下载</el-button>
+            <el-button v-show="scope.row.response.status === 10000" type="success" size="mini"
+              @click="openInfoTable(scope.row.response.data.fileInfoId)">查看</el-button>
+            <el-button v-show="scope.row.response.status === 10000" type="info" size="mini"
+              @click="downloadFile(scope.row.response.data.fileInfoId)">下载</el-button>
           </template>
         </el-table-column>
       </el-table>
@@ -138,11 +101,13 @@
     <el-dialog title="设备编码识别及信息表" class="dialog" :visible.sync="dialog1Visible" width="64%">
       <el-table :data="tableData1" style="width: 100%" @select="selectInfoChange">
         <el-table-column type="selection" min-width="5%" align="center"></el-table-column>
-        <el-table-column :formatter="resultFac" label="电厂" min-width="10%"  align="center"></el-table-column>
-        <el-table-column :formatter="resultFileName" prop="fileName" :show-overflow-tooltip="true" label="文件名" min-width="20%"  align="center"></el-table-column>
-        <el-table-column :formatter="resultFileSize" prop="fileSize" label="文件大小" min-width="10%"  align="center"></el-table-column>
-        <el-table-column prop="code" label="设备编码" min-width="10%"  align="center"></el-table-column>
-        <el-table-column prop="state" label="识别状态分类" min-width="12%"  align="center"></el-table-column>
+        <el-table-column :formatter="resultFac" label="电厂" min-width="10%" align="center"></el-table-column>
+        <el-table-column :formatter="resultFileName" prop="fileName" :show-overflow-tooltip="true" label="文件名"
+          min-width="20%" align="center"></el-table-column>
+        <el-table-column :formatter="resultFileSize" prop="fileSize" label="文件大小" min-width="10%"
+          align="center"></el-table-column>
+        <el-table-column prop="code" label="设备编码" min-width="10%" align="center"></el-table-column>
+        <el-table-column prop="state" label="识别状态分类" min-width="12%" align="center"></el-table-column>
       </el-table>
       <div slot="footer" class="dialog-footer">
         <el-button @click="dialog1Visible = false"> 取 消 </el-button>
@@ -169,13 +134,13 @@ export default {
       files: [], //文件列表
       directory: false, // 是否支持上传文件夹
       postAction: "/equip/analys/entire",
-      sysType:'Q1',
-      sysTypeOptions:sysOptions,
+      sysType: 'Q1',
+      sysTypeOptions: sysOptions,
       tableData1: [],
-      selectedFiles:[], // 选中的所有文件的id 为主table服务，共给下载识别结果表
+      selectedFiles: [], // 选中的所有文件的id 为主table服务，共给下载识别结果表
       selectedInfo: [], // 设备编码识别及信息表中选中的文件的，共给下载信息表
       dialog1Visible: false,
-      selectedId:0,
+      selectedId: 0,
     };
   },
   computed: {
@@ -205,7 +170,7 @@ export default {
     async submitUpload(file, component) {
       let formData = new FormData();
       formData.append("files", file.file);
-      formData.append("fac",this.sysType);
+      formData.append("fac", this.sysType);
       formData.append("type", 0);
       let xhr = new XMLHttpRequest();
       xhr.open("POST", file.postAction);
@@ -220,25 +185,25 @@ export default {
       let input = this.$refs.upload.$el.querySelector("input");
       input.directory = true;
       input.webkitdirectory = true;
-      this.directory = true;     
+      this.directory = true;
       input.onclick = null;
       input.click();
-      input.onclick = (e) => {        
+      input.onclick = (e) => {
         this.directory = false;
         input.directory = false;
         input.webkitdirectory = false;
       };
     },
     // 处理单个文件解析(解析、取消)
-    handleSingleAnalys(type, row){
-      if (type==="analys") {
+    handleSingleAnalys(type, row) {
+      if (type === "analys") {
         this.$refs.upload.update(row, {
           active: true,
           error: '',
           progress: '0.00',
           success: false,
-        });   
-      } else if(type==="cancel"){
+        });
+      } else if (type === "cancel") {
         this.$refs.upload.update(row, { error: 'cancel' });
       }
     },
@@ -280,19 +245,19 @@ export default {
       }
     },
     // 返回该行文件是否可勾选
-    selectRow(row,index){
+    selectRow(row, index) {
       return row.success;
     },
     // 勾选文件改变时更新勾选数组
-    selectChange(selection){
+    selectChange(selection) {
       this.selectedFiles = selection;
     },
     // 识别即信息表中勾选文件改变时更新勾选数组
-    selectInfoChange(selection){
+    selectInfoChange(selection) {
       this.selectedInfo = selection;
     },
     // 下载上传文件
-    async downloadFile(id){
+    async downloadFile(id) {
       // console.log(id,"id");
       axios.get(`http://47.96.21.194:8102/equip/highlight/downLoad`, {
         responseType: 'blob', // 设置响应类型为 blob
@@ -303,23 +268,23 @@ export default {
         params: {
           fileInfoId: id
         }
-      }).then((res)=>{
-        download(res.data,this.getFileName(res.headers['content-disposition']))
+      }).then((res) => {
+        download(res.data, this.getFileName(res.headers['content-disposition']))
       }).catch(error => {
         console.error(error);
       });
     },
     // 下载设备编码识别及信息表
     async downloadSingleResult(action) {
-      axios.get(`http://47.96.21.194:8102/equip/query/createTable1?fileInfoId=`+ this.selectedId, {
+      axios.get(`http://47.96.21.194:8102/equip/query/createTable1?fileInfoId=` + this.selectedId, {
         responseType: 'blob', // 设置响应类型为 blob
         headers: {
           // 'Content-Type': 'application/x-www-form-urlencoded',application/octet-stream
           'Accept': '*/*'
         },
       }).then(response => {
-        console.log(response, "res",response.headers);
-        download(response.data,this.getFileName(response.headers['content-disposition']))
+        console.log(response, "res", response.headers);
+        download(response.data, this.getFileName(response.headers['content-disposition']))
       }).catch(error => {
         console.error(error);
       });
@@ -359,9 +324,9 @@ export default {
       })
     },
     // 电厂格式化显示
-    factory(row){
+    factory(row) {
       if (row.success) {
-        let option = sysOptions.find(function(option){ 
+        let option = sysOptions.find(function (option) {
           return option.value === row.response.data.factory;
         });
         return option ? option.label : '';
@@ -370,8 +335,8 @@ export default {
       }
     },
     // 后续统计表和信息表的电厂格式化显示
-    resultFac(row){
-      let option = sysOptions.find(function(option){ 
+    resultFac(row) {
+      let option = sysOptions.find(function (option) {
         return option.value === row.fac;
       });
       return option ? option.label : '';
@@ -386,7 +351,7 @@ export default {
       return name;
     },
     // 后续统计表和信息表的文件名格式化
-    resultFileName(row, column){
+    resultFileName(row, column) {
       return row.fileName;
     },
     // 文件大小格式化
@@ -400,7 +365,7 @@ export default {
       return res;
     },
     // 后续统计表和信息表的文件大小格式化
-    resultFileSize(row, column){
+    resultFileSize(row, column) {
       let res = "";
       if (row.fileSize < 1000000) {
         res = (row.fileSize / 1024).toFixed(0) + "KB";
@@ -418,12 +383,12 @@ export default {
       } else {
         totalNum = parseInt(row.rightNum) + parseInt(row.faultNum);
       }
-      if (totalNum===0) {
+      if (totalNum === 0) {
         return 0;
       }
       return totalNum ? totalNum : "";
     },
-    // 计算失效占比
+    // 计算疑似占比
     faultRate(row, column) {
       let totalNum = 0;
       if (row.success) {
@@ -446,6 +411,7 @@ export default {
 
 <style lang="less" scoped>
 @import url('../../assets/css/main.less');
+
 .box {
   display: flex;
   flex-direction: row;
@@ -467,9 +433,11 @@ export default {
     flex-direction: row;
     margin: 40px 40px;
     font-size: 14px;
-    .sysSelection{
+
+    .sysSelection {
       width: 120px;
       margin-right: 10px;
+
       :hover {
         color: #409EFF;
         border-color: #c6e2ff;
@@ -485,6 +453,7 @@ export default {
   border: 1px solid #cccccc;
   border-radius: 4px;
   background-color: #e5edf8;
+
   .table {
     border-radius: 4px;
   }

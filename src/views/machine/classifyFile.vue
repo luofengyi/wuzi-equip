@@ -3,20 +3,9 @@
     <!-- 表头 上传文件 -->
     <div class="box">
       <div tabindex="0" class="el-upload el-upload--text left-box" style="height: 30px">
-        <file-upload
-          class="el-upload__input" 
-          ref="upload"
-          :multiple="true" 
-          :drop="true" 
-          :add-index="false" 
-          v-model="files"
-          :thread="3" 
-          :timeout="600 * 1000" 
-          :directory="directory"
-          :data="fileData"
-          :postAction="postAction" 
-          :custom-action="submitUpload"
-        >
+        <file-upload class="el-upload__input" ref="upload" :multiple="true" :drop="true" :add-index="false"
+          v-model="files" :thread="3" :timeout="600 * 1000" :directory="directory" :data="fileData"
+          :postAction="postAction" :custom-action="submitUpload">
           <div :class="{
             'el-upload-dragger': true,
             'upload-box': true,
@@ -27,7 +16,7 @@
           </div>
         </file-upload>
       </div>
-      <div class="right-box">  
+      <div class="right-box">
         <label class="el-button el-button--default" for="file">
           <span for="file">选择文件</span>
         </label>
@@ -54,16 +43,10 @@
 
     <!-- 表格 展示数据-->
     <div class="table-container">
-      <el-table 
-        class="table" 
-        :data="files" 
-        highlight-current-row 
-        size="medium" 
-        max-height="580"
-        empty-text="暂无数据上传" 
-      >
+      <el-table class="table" :data="files" highlight-current-row size="medium" max-height="580" empty-text="暂无数据上传">
         <el-table-column prop="response.data.factory" label="电厂" min-width="10%" align="center"></el-table-column>
-        <el-table-column :formatter="fileName" label="文件名" min-width="10%" :show-overflow-tooltip="true" align="center"></el-table-column>
+        <el-table-column :formatter="fileName" label="文件名" min-width="10%" :show-overflow-tooltip="true"
+          align="center"></el-table-column>
         <el-table-column :formatter="fileSize" label="文件大小" min-width="10%" align="center">
           <template slot-scope="scope">
             {{ (scope.row.size / 1024 / 1024).toFixed(2) }} MB
@@ -91,27 +74,23 @@
             <span v-else>未解析</span>
           </template>
         </el-table-column>
-        <el-table-column prop="response.data.title" label="标题关键字" min-width="10%" :show-overflow-tooltip="true" align="center"></el-table-column>
-        <el-table-column prop="response.data.path" label="路径关键字" min-width="10%" :show-overflow-tooltip="true" align="center"></el-table-column>
-        <el-table-column prop="response.data.type" label="文档类型" min-width="10%" :show-overflow-tooltip="true" align="center"></el-table-column>
-        <el-table-column prop="response.data.homePage" label="文档主页" min-width="10%" :show-overflow-tooltip="true" align="center"></el-table-column>
-        <el-table-column prop="response.data.catalog" label="文档目录" min-width="10%" :show-overflow-tooltip="true" align="center"></el-table-column>
-       
+        <el-table-column prop="response.data.title" label="标题关键字" min-width="10%" :show-overflow-tooltip="true"
+          align="center"></el-table-column>
+        <el-table-column prop="response.data.path" label="路径关键字" min-width="10%" :show-overflow-tooltip="true"
+          align="center"></el-table-column>
+        <el-table-column prop="response.data.type" label="文档类型" min-width="10%" :show-overflow-tooltip="true"
+          align="center"></el-table-column>
+        <el-table-column prop="response.data.homePage" label="文档主页" min-width="10%" :show-overflow-tooltip="true"
+          align="center"></el-table-column>
+        <el-table-column prop="response.data.catalog" label="文档目录" min-width="10%" :show-overflow-tooltip="true"
+          align="center"></el-table-column>
+
         <el-table-column label="操作" min-width="15%" align="center">
           <template slot-scope="scope">
-            <el-button 
-              v-if="scope.row.active"
-              type="warning" 
-              size="mini"
-              @click.prevent="handleSingleAnalys('cancel',scope.row)"
-            >取消</el-button>
-            <el-button 
-              v-else 
-              v-show="scope.row.response.success != true"
-              type="primary" 
-              size="mini"
-              @click.prevent="handleSingleAnalys('analys',scope.row)"
-            >解析</el-button>
+            <el-button v-if="scope.row.active" type="warning" size="mini"
+              @click.prevent="handleSingleAnalys('cancel', scope.row)">取消</el-button>
+            <el-button v-else v-show="scope.row.response.success != true" type="primary" size="mini"
+              @click.prevent="handleSingleAnalys('analys', scope.row)">解析</el-button>
             <el-button size="mini" v-show="scope.row.response.wordPath">
               <a :href="scope.row.response.wordPath" target="_blank"> 下载 </a>
             </el-button>
@@ -121,12 +100,7 @@
       </el-table>
     </div>
     <el-dialog class="dialog" :visible.sync="selectInfoVisible" width="30%" :show-close="false">
-      <el-form
-        ref="form"
-        :model="formData" 
-        :rules="rules"
-        label-position="right"
-      >
+      <el-form ref="form" :model="formData" :rules="rules" label-position="right">
         <el-form-item label="是否需要工厂号" prop="isFactory">
           <el-radio-group v-model="formData.isFactory">
             <el-radio label="1">需要</el-radio>
@@ -146,7 +120,7 @@
         </el-form-item>
       </el-form>
       <span slot="footer" class="dialog-footer">
-        <el-button @click="selectInfoVisible=false">取消</el-button>
+        <el-button @click="selectInfoVisible = false">取消</el-button>
         <el-button type="primary" @click="confirmAnalys">确定解析</el-button>
       </span>
     </el-dialog>
@@ -166,24 +140,24 @@ export default {
   data() {
     return {
       files: [], //文件列表
-      fileData:{}, // 携带单个文件对应的信息
+      fileData: {}, // 携带单个文件对应的信息
       directory: false, // 是否支持上传文件夹
       postAction: "/equip/classify/classify",
       currentRow: null, //用以单个解析时存参
-      formData:{
+      formData: {
         isFactory: '1',
         isEquipmentCode: '1',
         otherWord: '1',
       },
-      rules:{
-        filePath:[
-          { required: true, message:'请输入文件上传路径', trigger:'blur'},
+      rules: {
+        filePath: [
+          { required: true, message: '请输入文件上传路径', trigger: 'blur' },
         ],
-        isFactory:[
-          { required: true, message:'请选择', trigger:'blur'},
+        isFactory: [
+          { required: true, message: '请选择', trigger: 'blur' },
         ],
-        isEquipmentCode:[
-          { required: true, message:'请选择', trigger:'blur'},
+        isEquipmentCode: [
+          { required: true, message: '请选择', trigger: 'blur' },
         ],
         // otherWord:[],
       },
@@ -212,14 +186,14 @@ export default {
       return num;
     },
   },
-  mounted() {},
+  mounted() { },
   methods: {
     // 自定义文件上传操作
     async submitUpload(file, component) {
       let formData = new FormData();
       formData.append("file", file.file);
       formData.append("type", 0);
-      formData.append("filePath", file.file.webkitRelativePath?.split('/').slice(0,-1).join('/'));
+      formData.append("filePath", file.file.webkitRelativePath?.split('/').slice(0, -1).join('/'));
       formData.append("isFactory", this.formData.isFactory);
       formData.append("isEquipmentCode", this.formData.isEquipmentCode);
       formData.append("otherWord", this.formData.otherWord);
@@ -247,16 +221,16 @@ export default {
       };
     },
     // 解析所有
-    analysAllFile(){
+    analysAllFile() {
       this.selectInfoVisible = true;
     },
     // 解析所有选取参数后进一步确认解析
     confirmAnalys() {
-      this.$refs['form'].validate((valid)=>{
+      this.$refs['form'].validate((valid) => {
         if (valid) {
           if (!this.currentRow) {
             this.$refs.upload.active = true;
-            this.selectInfoVisible = false;  
+            this.selectInfoVisible = false;
           } else {
             this.$refs.upload.update(this.currentRow, {
               active: true,
@@ -265,17 +239,17 @@ export default {
               success: false,
             });
             this.currentRow = null; // 当前单个解析文件行复原至无
-            this.selectInfoVisible = false;      
-          } 
+            this.selectInfoVisible = false;
+          }
         }
-      });   
+      });
     },
     // 处理单个文件解析(解析、取消)
-    handleSingleAnalys(type, row){
-      if (type==="analys") {
+    handleSingleAnalys(type, row) {
+      if (type === "analys") {
         this.currentRow = row;
-        this.selectInfoVisible = true;   
-      } else if(type==="cancel"){
+        this.selectInfoVisible = true;
+      } else if (type === "cancel") {
         this.$refs.upload.update(row, { error: 'cancel' });
       }
     },
@@ -328,25 +302,25 @@ export default {
           totalNum = row.response.data.rightNum + row.response.data.faultNum;
         } else {
           totalNum = row.right_num + row.fault_num;
-        } 
+        }
         if (totalNum === 0) {
           return 0;
         }
       }
       return totalNum ? totalNum : "";
     },
-    // 计算失效占比
+    // 计算疑似占比
     faultRate(row, column) {
       let totalNum = 0;
       if (row.response.data) {
         if (row.success) {
           totalNum = row.response.data.rightNum + row.response.data.faultNum;
-        } 
+        }
         if (totalNum) {
           let rate =
             ((row.response.data.faultNum / totalNum) * 100).toFixed(2) + "%";
           return rate;
-        } 
+        }
       }
       if (row.response.status === 10000 && totalNum === 0) {
         return "0.00%";
@@ -359,6 +333,7 @@ export default {
 
 <style lang="less" scoped>
 @import url('../../assets/css/main.less');
+
 .box {
   display: flex;
   flex-direction: row;
@@ -382,6 +357,7 @@ export default {
     font-size: 14px;
   }
 }
+
 .table-container {
   height: 80%;
   padding: 10px;
@@ -395,10 +371,11 @@ export default {
 }
 
 .dialog {
-  ::v-deep .el-form{
+  ::v-deep .el-form {
     border-radius: 4px;
+
     .el-input__inner {
-      background-color:  #ecf5ff;
+      background-color: #ecf5ff;
     }
   }
 }
