@@ -195,7 +195,17 @@ export const MachineRoutes = {
             title: '正则规则配置(管理员)',
             icon: 'el-icon-s-tools',
         }
-    },{
+    }, {
+        path: '/machine/analysRule',
+        name: '/machine/analysRule',
+        component: () =>
+            import('../views/admin/machine/analysRule.vue'),
+        meta: {
+            keepAlive: true,
+            title: '正则规则解释(管理员)',
+            icon: 'el-icon-s-tools',
+        }
+    }, {
         path: '/machine/analysConfig',
         name: '/machine/analysConfig',
         component: () =>

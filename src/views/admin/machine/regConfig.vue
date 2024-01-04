@@ -146,10 +146,10 @@ export default {
         fac: [
           { required: true, message: '请输入电厂类型', trigger: 'blur' },
         ],
-        ruleLength: [
+       length: [
           { required: true, message: '请选择规则长度', trigger: 'blur' },
         ],
-        ruleValue: [
+        rule: [
           { required: true, message: '请选择正则规则', trigger: 'blur' },
         ],
         ruleExample: [
@@ -170,7 +170,7 @@ export default {
           { required: true, message: '请选择规则状态', trigger: 'blur' },
         ],
         length: [
-          { required: true, message: '请选择规则长度', trigger: 'blur' },
+          { required: false, message: '请选择规则长度', trigger: 'blur' },
         ],
       },
       selection: [], // 选中的数据
