@@ -217,11 +217,13 @@ export default {
 }
 .el-header{
     text-align: center;
-     height:100%;
+    height:100%;
+    padding:0;
 }
 .el-main{
     text-align: center;
-     height:100%;
+    height:100%;
+    padding:0;
 }
 .el-aside{
     background-color: #D3DCE6;
