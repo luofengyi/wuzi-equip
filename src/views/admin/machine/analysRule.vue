@@ -52,9 +52,13 @@ export default {
         }else{
           let data = await getRuleExp(this.ruleValue)
           // console.log("data",data);
-          this.exampleList = data.data;
+          if (data.status === 10000) {
+            this.exampleList = data.data;
+          } else {
+            this.$message.error("请检查正则表达式是否正确输入！");
+          }
         }
-      }catch{
+      }catch(err){
         console.log("获取数据失败", err);
       }
     },
