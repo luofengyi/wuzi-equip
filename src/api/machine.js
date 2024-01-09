@@ -313,6 +313,17 @@ export function getClassifyRules() {
         method: 'get',
     });
 }
+//正则规则举例
+export function getRuleExp(params) {
+    return request({
+        url: '/equipRule/generateExp',
+        method: 'post',
+        data: params,
+        headers: {
+            "Content-Type": "application/json"
+        }
+    });
+}
 // 添加新规则
 export function addRule(ruleParams) {
     return request({
