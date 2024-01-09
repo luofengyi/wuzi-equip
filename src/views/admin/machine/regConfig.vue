@@ -83,7 +83,7 @@
         <el-form-item prop="length" label="规则长度：">
           <el-select v-model="searchForm.length" clearable filterable allow-create default-first-option
             placeholder="请选择规则长度">
-            <el-option v-for="item in lenOptions(3, 11)" :key="item" :label="item" :value="item">
+            <el-option v-for="item in lenOptions(3, 13)" :key="item" :label="item" :value="item">
             </el-option>
           </el-select>
         </el-form-item>
