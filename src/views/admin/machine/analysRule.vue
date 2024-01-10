@@ -23,7 +23,7 @@
       </el-form>
     </div>
     <div class="table-container">
-        <el-table class="table" ref="table" :data="tableData"  height="250" style="width: 100%">
+        <el-table class="table" ref="table" :data="tableData"   style="width: 100%">
           <el-table-column v-for="(column, index) in tableColumns" :index="index" :key="index" :label="column.label"
             :property="column.prop" :min-width="column.minWidth" :show-overflow-tooltip="true" :formatter="handleFormatter"
             align="center"></el-table-column>
