@@ -316,6 +316,7 @@ export default {
 
   .table {
     border-radius: 4px;
+    height: 550px;
   }
 }
 /* 数据列表边距 */

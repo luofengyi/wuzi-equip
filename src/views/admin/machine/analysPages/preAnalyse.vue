@@ -336,6 +336,7 @@ export default {
   background-color: #e5edf8;
   .table {
     border-radius: 4px;
+    height: 550px;
   }
 }
 /* 数据列表边距 */

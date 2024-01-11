@@ -23,8 +23,7 @@
       </el-form>
     </div>
     <div class="table-container">
-        <el-table class="table" ref="table" :data="tableData"   style="width: 100%" :row-style="{ height: '80px' }"
-  :cell-style="{ padding: '0px' }">
+        <el-table class="table" ref="table" :data="tableData"   style="width: 100%" >
           <el-table-column v-for="(column, index) in tableColumns" :index="index" :key="index" :label="column.label"
             :property="column.prop" :min-width="column.minWidth"  :formatter="handleFormatter"
             align="center"></el-table-column>
@@ -68,53 +67,51 @@ export default {
           minWidth: '70%',
         },
       ],
-      tableData: [{
-        express: '\\',
-        explain: '将下一个字符标记为一个特殊字符、或一个原义字符、或一个向后引用、或一个八进制转义符。例如，\\n匹配\\n。“\\n”匹配换行符。序列“\\\”匹配“\\”而“\\(”则匹配“(”。'
-      }, {
-          express: '^',
-          explain: '匹配输入字符串的开始位置。如果设置了正则表达式对象的多行属性,^也匹配“\\n”或“\\r”之后的位置。'
+      tableData: [
+        {
+          express: '\\',
+          explain: '将\\后面的字符匹配为一个特殊字符、或一个原义字符、或一个向后引用、或一个八进制转义符，例如，\\*匹配*'
         }, {
-          express: '*',
-          explain: '	匹配前面的子表达式零次或多次(大于等于0次)。例如,zo*能匹配“z”,“zo”以及“zoo”。*等价于{0,}。'
-        }, {
-          express: '{n}',
-          explain: '		n是一个非负整数。匹配确定的n次。例如,“o{ 2}”不能匹配“Bob”中的“o”,但是能匹配“food”中的两个o。'
-        }, {
-          express: '{n,}',
-          explain: '	n是一个非负整数。至少匹配n次。例如,“o{2,}”不能匹配“Bob”中的“o”,但能匹配“foooood”中的所有o。“o{1,}”等价于“o+”。“o{0,}”则等价于“o*”。'
-        }, {
-          express: '{n,m}',
-          explain: '	m和n均为非负整数,其中n<=m。最少匹配n次且最多匹配m次。例如,“o{1,3}”将匹配“fooooood”中的前三个o。“o{0,1}”等价于“o?”。请注意在逗号和两个数之间不能有空格。'
-        }, {
-        express: 'x|y',
-        explain: '	匹配x或y。例如“z| food”能匹配“z”或“food”。“(z | f)ood”则匹配“zood”或“food”。'
-      }, {
-        express: '[xyz]',
-        explain: '字符集合。匹配所包含的任意一个字符。例如，“[abc]”可以匹配“plain”中的“a”。'
-      },{
-       express: '[^xyz]',
-        explain: '负值字符集合。匹配未包含的任意字符。例如，“[^abc]”可以匹配“plain”中的“plin”。'  
-      },{
-        express: '[a-z]',
-        explain: '字符范围。匹配指定范围内的任意字符。例如，“[a-z]”可以匹配“a”到“z”范围内的任意小写字母字符。注意: 只有连字符在字符组内部时, 并且出两个字符之间时, 才能表示字符的范围; 如果出字符组的开头, 则只能表示连字符本身.'
-    },{
-      express: '[^a-z]',
-        explain: '	负值字符范围。匹配任何不在指定范围内的任意字符。例如，“[^a-z]”可以匹配任何不在“a”到“z”范围内的任意字符。'
-    },{
-        express: '|',
-        explain: '	将两个匹配条件进行逻辑“或”(Or)运算。例如正则表达式(him|her) 匹配"it belongs to him"和"it belongs to her"，但是不能匹配"it belongs to them."。注意：这个元字符不是所有的软件都支持的。'
-      }, {
-        express: '+',
-        explain: '	匹配1或多个正好在它之前的那个字符。例如正则表达式9+匹配9、99、999等。注意:这个元字符不是所有的软件都支持的。'
-      }], 
-      count:13,
+          express: '[xyz]',
+          explain: '匹配[...]所包含的任意字符'
+        },{
+        express: '[^xyz]',
+          explain: '匹配任何不在[...]范围内的任意字符'
+        },{
+          express: '[a-z]',
+          explain: '匹配“a”到“z”范围内的任意小写字母字符'
+        },{
+            express: '{n}',
+            explain: '匹配确定的n次，n是非负整数'
+        },{
+            express: '{n,}',
+            explain: '匹配至少n次，n是非负整数'
+        },{
+            express: '{n,m}',
+            explain: '最少匹配n次且最多匹配m次，其中m和n均为非负整数,n<=m。'
+        },{
+            express: '*',
+            explain: '匹配前面的子表达式零次或多次(大于等于0次)'
+        },{
+          express: '+',
+          explain: '匹配一次或多次(不包含0次)'
+        },{
+            express: '^',
+            explain: '匹配输入字符串的开始位置；\n如果设置了正则表达式对象的多行属性,^也匹配“\\n”或“\\r”之后的位置。'
+        },{
+            express: '$',
+            explain: '匹配输入字符串的结尾位置'
+        },{
+          express: 'x|y',
+          explain: '	匹配x或y（两项中的一个）'
+        }], 
+      count:12,
   }
   },
   methods:{
     async giveRuleExp(){
       try{
-        if (this.ruleValue == "") {
+        if (this.ruleValue.trim() == "") {
           this.$message.error("表达式不能为空")
         }else{
           let data = await getRuleExp(this.ruleValue)
@@ -188,6 +185,7 @@ export default {
   .el-table {
     height: 70vh;
     overflow: scroll;
+    white-space: normal;
   }
   .centerText {
   text-align: center !important;

@@ -41,10 +41,15 @@
      <el-main>
         <!-- <el-tree :data="data" :props="defaultProps" @node-click="handleNodeClick"></el-tree> -->
         <div class="box2">
+            <el-input
+              placeholder="输入关键字进行过滤"
+              v-model="filterText">
+            </el-input>
             <el-tree
             class="tree"
             :data="data"
             :props="defaultProps"
+            :filter-node-method="filterNode"
             ref="tree">
         </el-tree>
         </div>
@@ -66,6 +71,7 @@ export default {
     components: { FileUpload, },
     data() {
         return {
+            filterText: '',
             files: [], //文件列表
             fileData: {}, // 携带单个文件对应的信息
             directory: false, // 是否支持上传文件夹
@@ -96,7 +102,11 @@ export default {
             },
         };
     },
-  
+    watch: {
+      filterText(val) {
+        this.$refs.tree.filter(val);
+      }
+    },
     created() {
         this.getFileCatalogue();
     },
@@ -173,6 +183,11 @@ export default {
          handleNodeClick(data) {
             console.log(data);
         },
+        // 目录关键词过滤
+        filterNode(value, data) {
+        if (!value) return true;
+        return data.name.indexOf(value) !== -1;
+      }
     },
 };  
 </script>
@@ -203,13 +218,15 @@ export default {
 }
 .tree{
     border-radius: 4px;
-    background-color: white;
+    background-color: #e5edf8;
+    margin: 20px 10px;
 }
+
 .box2 {
     // display: flex;
     flex-direction: row;
     padding: 10px;
-    height: 85%;
+    height: 600px;
     margin-top: 0px;
     border: 1px solid #cccccc;
     border-radius: 4px;
