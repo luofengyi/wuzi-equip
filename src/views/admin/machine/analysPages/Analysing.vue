@@ -143,7 +143,7 @@
         class="table"
         :data="files"
         highlight-current-row
-        max-height="595"
+        max-height="645"
         size="medium"
         empty-text="暂无文件解析"
         @selection-change="selectChange"
@@ -414,15 +414,14 @@ export default {
 <style lang="less" scoped>
 @import url("../../../../assets/css/main.less");
 .table-container {
-  height: 80%;
+  overflow: hidden;
+  height:650px;
   padding: 10px;
   border: 1px solid #cccccc;
   border-radius: 4px;
   background-color: #e5edf8;
-
   .table {
     border-radius: 4px;
-    height: 550px;
   }
 }
 /* 数据列表边距 */
@@ -437,6 +436,7 @@ export default {
   background-image: none;
 }
 .box {
+  height: 100%;
   position: relative;
   padding: 10px;
   margin-top: 10px;

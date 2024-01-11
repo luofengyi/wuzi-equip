@@ -233,11 +233,12 @@ export default {
     // display: flex;
     flex-direction: row;
     padding: 10px;
-    height: 600px;
+    height: 630px;
     margin-top: 0px;
     border: 1px solid #cccccc;
     border-radius: 4px;
     background-color: #e5edf8; 
+    overflow: auto;
 }
 .el-header{
     text-align: center;
