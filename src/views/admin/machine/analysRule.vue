@@ -23,13 +23,13 @@
       </el-form>
     </div>
     <div class="table-container">
-        <el-table class="table" ref="table" :data="tableData"   style="width: 100%" >
+        <el-table class="table" ref="table" :data="dataEnd"   style="width: 100%" >
           <el-table-column v-for="(column, index) in tableColumns" :index="index" :key="index" :label="column.label"
-            :property="column.prop" :min-width="column.minWidth"  :formatter="handleFormatter"
+            :property="column.prop" :min-width="column.minWidth"  
             align="center"></el-table-column>
         </el-table>
         <div class="pagination">
-          <el-pagination @current-change="handleCurrentChange" :current-page="currentPage" :page-size="50"
+          <el-pagination @current-change="handleCurrentChange" :current-page="currentPage" :page-size="pageSize"
             style="margin-top: 10px; float: right" layout="slot, prev, pager, next" :total="count">
             <span style="font-size:14px;color:#666666;margin-right:20px">总数{{ count }}条
             </span>
@@ -82,13 +82,13 @@ export default {
           explain: '匹配“a”到“z”范围内的任意小写字母字符'
         },{
             express: '{n}',
-            explain: '匹配确定的n次，n是非负整数'
+            explain: '匹配确定的n次,n是非负整数'
         },{
             express: '{n,}',
-            explain: '匹配至少n次，n是非负整数'
+            explain: '匹配至少n次,n是非负整数'
         },{
             express: '{n,m}',
-            explain: '最少匹配n次且最多匹配m次，其中m和n均为非负整数,n<=m。'
+            explain: '最少匹配n次且最多匹配m次,其中m和n均为非负整数,n<=m。'
         },{
             express: '*',
             explain: '匹配前面的子表达式零次或多次(大于等于0次)'
@@ -97,16 +97,22 @@ export default {
           explain: '匹配一次或多次(不包含0次)'
         },{
             express: '^',
-            explain: '匹配输入字符串的开始位置；\n如果设置了正则表达式对象的多行属性,^也匹配“\\n”或“\\r”之后的位置。'
+            explain: '匹配输入字符串的开始位置；如果设置了正则表达式对象的多行属性,^也匹配“\\n”或“\\r”之后的位置。'
         },{
             express: '$',
             explain: '匹配输入字符串的结尾位置'
         },{
           express: 'x|y',
-          explain: '	匹配x或y（两项中的一个）'
+          explain: '	匹配x或y(两项中的一个)'
         }], 
-      count:12,
+      count: 0,
+      currentPage: 1,
+      pageSize:20,
   }
+  },
+   created() {
+    this.handleCurrentChange();
+    // console.log("logManage的created");
   },
   methods:{
     async giveRuleExp(){
@@ -135,6 +141,11 @@ export default {
       } else {
         this.$message.error('密码错误请重试！');
       }
+    },
+    handleCurrentChange(val) {
+      this.dataEnd = this.tableData.slice((this.currentPage - 1) * this.pageSize, this.currentPage * this.pageSize);
+      this.count = this.tableData.length;
+      this.currentPage = val;
     },
   },
   }
