@@ -113,12 +113,12 @@ export default {
     mounted() { },
     methods: {
         async getFileCatalogue() {
-            console.log("获取目录");
+            // console.log("获取目录");
             try {
                 let res = await getClassifyCatalogue()
                 if (res.status == 10000) {
                     this.data = res.data;
-                    console.log(this.data);
+                    // console.log(this.data);
                 } else {
                     throw new Error("获取数据失败");
                 }
@@ -185,16 +185,23 @@ export default {
         },
         // 目录关键词过滤
         filterNode(value, data) {
-        if (!value) return true;
-        return data.name.indexOf(value) !== -1;
-      }
+            if (!value) return true;
+            return data.name.indexOf(value) !== -1;
+        },
     },
 };  
 </script>
 
 <style lang="less" scoped>
 @import url('../../assets/css/main.less');
-
+::v-deep .el-tree-node {
+    width: auto;
+    margin-top: 12px;
+    font-size: 14px;
+    color: #555555;
+    line-height: 25px;
+    letter-spacing: 1px;//字符间距
+}
 .box {
     display: flex;
     flex-direction: row;
@@ -263,4 +270,6 @@ export default {
   .el-container:nth-child(7) .el-aside {
     line-height: 320px;
   }
+  
+  
 </style>
