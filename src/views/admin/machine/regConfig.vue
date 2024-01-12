@@ -32,6 +32,11 @@
           <el-form-item prop="example" label="规则示例：">
             <el-input v-model="addForm.example" placeholder="请输入规则示例(选填)"></el-input>
           </el-form-item>
+            <el-form-item prop="type" label="规则类型：">
+              <el-select v-model="addForm.type" placeholder="请输入规则类型">
+              <el-option v-for="item in typeOptions" :key="item.value" :label="item.label" :value="item.value">
+                </el-option></el-select>
+            </el-form-item>
         </el-col>
         <el-form-item>
           <el-button type="primary" @click="getTurn()" :disabled="!isAdmin">添加</el-button>
@@ -87,6 +92,12 @@
             </el-option>
           </el-select>
         </el-form-item>
+        <el-form-item prop="type" label="规则类型：">
+                <el-select v-model="addForm.type" placeholder="请输入规则类型">
+                <el-option v-for="item in typeOptions" :key="item.value" :label="item.label" :value="item.value">
+              </el-option>
+            </el-select>
+              </el-form-item>
         <el-form-item>
           <el-button type="primary" @click="queryRules()">查看当前规则</el-button>
         </el-form-item>
@@ -141,6 +152,7 @@ export default {
         length: "",
         rule: "",
         example: "",
+        type:"",
       },
       addRules: {
         fac: [
@@ -154,6 +166,9 @@ export default {
         ],
         ruleExample: [
           { required: false, message: '请选择规则示例（选填）', trigger: 'blur' },
+        ],
+          type: [
+          { required: true, message: '请选择规则类型', trigger: 'blur' },
         ],
       },
       // 查询规则表单
@@ -171,6 +186,9 @@ export default {
         ],
         length: [
           { required: false, message: '请选择规则长度', trigger: 'blur' },
+        ],
+         type: [
+          { required: true, message: '请选择规则类型', trigger: 'blur' },
         ],
       },
       selection: [], // 选中的数据
@@ -205,6 +223,13 @@ export default {
       }, {
         value: '1',
         label: '生效'
+      }],
+      typeOptions: [{
+        value: '0',
+        label: '精确'
+      }, {
+        value: '1',
+        label: '疑似'
       }],
       // 当前所有规则
       allRules: '',
