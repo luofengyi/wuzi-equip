@@ -11,10 +11,14 @@
      <div class="box">
        <el-form>
           <el-form-item label="正则规则表达式：">
-            <el-input  placeholder="请输入正则规则表达式" v-model="ruleValue"></el-input>
-            <el-button type="primary" @click="giveRuleExp">示例查询</el-button>
-            
+            <el-input  placeholder="请输入正则规则表达式" v-model="ruleValue" ></el-input>
+             <el-button type="primary" @click="handleClick">示例查询</el-button>
           </el-form-item>
+           <el-form-item label="规则解析: ">
+              <span v-if="analysList">
+                {{ analysList }}
+              </span>
+            </el-form-item>
           <el-form-item label="规则示例: ">
             <span  v-for="(example,index) in exampleList" :key="index">
               {{ example }}
@@ -46,6 +50,9 @@ import axios from "axios";
 import {
   getRuleExp
 } from "@/api/machine";
+import { 
+  giveRuleAys  
+} from "@/api/machine";
 import { sysOptions } from '@/constant/machine';
 export default {
   components: {  },
@@ -56,6 +63,7 @@ export default {
       passwordVisible: true,
       ruleValue:"",
       exampleList:[],
+      analysList:"",
       tableColumns: [
         {
           label: '正则规则表达式',
@@ -115,6 +123,10 @@ export default {
     // console.log("logManage的created");
   },
   methods:{
+     handleClick() {
+      this.giveRuleExp()
+      this.giveRuleAys()
+    },
     async giveRuleExp(){
       try{
         if (this.ruleValue.trim() == "") {
@@ -129,6 +141,23 @@ export default {
           }
         }
       }catch(err){
+        console.log("获取数据失败", err);
+      }
+    },
+    async giveRuleAys() {
+      try {
+        if (this.ruleValue.trim() == "") {
+          this.$message.error("表达式不能为空")
+        } else {
+          let data = await giveRuleAys(this.ruleValue)
+          // console.log("data",data);
+          if (data.status === 10000) {
+            this.analysList = data.msg;
+          } else {
+            this.$message.error("请检查正则表达式是否正确输入！");
+          }
+        }
+      } catch (err) {
         console.log("获取数据失败", err);
       }
     },

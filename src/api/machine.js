@@ -324,6 +324,17 @@ export function getRuleExp(params) {
         }
     });
 }
+//根据表达式解释正则
+export function giveRuleAys(params) {
+    return request({
+        url: '/equipRule/generateInter',
+        method: 'post',
+        data: params,
+        headers: {
+            "Content-Type": "application/json"
+        }
+    });
+}
 // 添加新规则
 export function addRule(ruleParams) {
     return request({
