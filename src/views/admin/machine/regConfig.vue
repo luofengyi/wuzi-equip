@@ -24,6 +24,11 @@
               </el-option>
             </el-select>
           </el-form-item>
+          <el-form-item prop="type" label="规则类型：">
+                <el-select v-model="addForm.type" clearable placeholder="请选择规则类型">
+                <el-option v-for="item in typeOptions" :key="item.value" :label="item.label" :value="item.value">
+                  </el-option></el-select>
+              </el-form-item>
           <el-form-item prop="rule" label="规则表达式：">
             <el-input v-model="addForm.rule" placeholder="请输入正则规则(必填)"></el-input>
             <i @click="reminder()" style="color: #347bba;margin-left: 20px;font-size: large;cursor: pointer;"
@@ -32,11 +37,6 @@
           <el-form-item prop="example" label="规则示例：">
             <el-input v-model="addForm.example" placeholder="请输入规则示例(选填)"></el-input>
           </el-form-item>
-            <el-form-item prop="type" label="规则类型：">
-              <el-select v-model="addForm.type" placeholder="请输入规则类型">
-              <el-option v-for="item in typeOptions" :key="item.value" :label="item.label" :value="item.value">
-                </el-option></el-select>
-            </el-form-item>
         </el-col>
         <el-form-item>
           <el-button type="primary" @click="getTurn()" :disabled="!isAdmin">添加</el-button>
@@ -93,7 +93,7 @@
           </el-select>
         </el-form-item>
         <el-form-item prop="type" label="规则类型：">
-                <el-select v-model="searchForm.type" placeholder="请输入规则类型">
+                <el-select v-model="searchForm.type" clearable placeholder="请选择规则类型">
                 <el-option v-for="item in typeOptions" :key="item.value" :label="item.label" :value="item.value">
               </el-option>
             </el-select>
