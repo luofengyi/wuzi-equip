@@ -331,7 +331,7 @@ export default {
               fac: this.searchForm.fac,
               state: this.searchForm.state,
               length: this.searchForm.length,
-              type: this.searchForm.type
+              type: Number(this.searchForm.type)
             };
             const data = await getRules(params);
             // console.log("data", data);
@@ -394,10 +394,11 @@ export default {
         this.$refs['addForm'].validate(async (valid) => {
           if (valid) {
             var params = {
-             ...this.addForm,
-              // fac:this.addForm.fac,
-              // rule:this.addForm.ruleValue,
-              // length:this.addForm.ruleLength,
+            //  ...this.addForm,
+              fac:this.addForm.fac,
+             rule:this.addForm.rule,
+               length:this.addForm.length,
+               type:Number(this.addForm.type),
               state: 1,
             }
             const data = await addRule(params);
