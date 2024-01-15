@@ -93,7 +93,7 @@
           </el-select>
         </el-form-item>
         <el-form-item prop="type" label="规则类型：">
-                <el-select v-model="addForm.type" placeholder="请输入规则类型">
+                <el-select v-model="searchForm.type" placeholder="请输入规则类型">
                 <el-option v-for="item in typeOptions" :key="item.value" :label="item.label" :value="item.value">
               </el-option>
             </el-select>
@@ -176,6 +176,7 @@ export default {
         fac: "",
         state: "",
         length: "",
+        type:"",
       },
       searchRules: {
         fac: [
@@ -329,7 +330,8 @@ export default {
             var params = {
               fac: this.searchForm.fac,
               state: this.searchForm.state,
-              length: this.searchForm.length
+              length: this.searchForm.length,
+              type: this.searchForm.type
             };
             const data = await getRules(params);
             // console.log("data", data);
@@ -392,7 +394,7 @@ export default {
         this.$refs['addForm'].validate(async (valid) => {
           if (valid) {
             var params = {
-              ...this.addForm,
+             ...this.addForm,
               // fac:this.addForm.fac,
               // rule:this.addForm.ruleValue,
               // length:this.addForm.ruleLength,
