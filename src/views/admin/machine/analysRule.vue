@@ -147,7 +147,7 @@ export default {
     async giveRuleAys() {
       try {
         if (this.ruleValue.trim() == "") {
-          this.$message.error("表达式不能为空")
+          this.analyList=""
         } else {
           let data = await giveRuleAys(this.ruleValue)
           // console.log("data",data);
