@@ -206,13 +206,23 @@ export const MachineRoutes = {
             icon: 'el-icon-s-tools',
         }
     }, {
-        path: '/machine/analysConfig',
-        name: '/machine/analysConfig',
+        path: '/machine/classifyConfig',
+        name: '/machine/classifyConfig',
         component: () =>
-            import('../views/admin/machine/analysConfig.vue'),
+            import('../views/admin/machine/classifyConfig.vue'),
         meta: {
             keepAlive: true,
             title: '分类规则配置(管理员)',
+            icon: 'el-icon-s-tools',
+        }
+    },{
+        path: '/machine/thresholdConfig',
+        name: '/machine/thresholdConfig',
+        component: () =>
+            import('../views/admin/machine/thresholdConfig.vue'),
+        meta: {
+            keepAlive: true,
+            title: '阈值配置(管理员)',
             icon: 'el-icon-s-tools',
         }
     },

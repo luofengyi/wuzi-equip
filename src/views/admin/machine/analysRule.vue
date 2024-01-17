@@ -27,7 +27,7 @@
       </el-form>
     </div>
     <div class="table-container">
-        <el-table class="table" ref="table" :data="dataEnd"   style="width: 100%" >
+        <el-table class="table" ref="table" :data="tableData.slice((currentPage-1)*pageSize,currentPage*pageSize)"   style="width: 100%" >
           <el-table-column v-for="(column, index) in tableColumns" :index="index" :key="index" :label="column.label"
             :property="column.prop" :min-width="column.minWidth"  
             align="center"></el-table-column>
@@ -89,6 +89,9 @@ export default {
           express: '[a-z]',
           explain: '匹配“a”到“z”范围内的任意小写字母字符'
         },{
+          express: '[0-9]',
+          explain: '匹配“0”到“9”范围内的任意数字'
+        },{
             express: '{n}',
             explain: '匹配确定的n次,n是非负整数'
         },{
@@ -104,6 +107,12 @@ export default {
           express: '+',
           explain: '匹配一次或多次(不包含0次)'
         },{
+            express: '?',
+            explain: '匹配零次或一次'
+        },{
+            express: '(pattern)',
+            explain: '匹配括号中全部字符'
+        },{
             express: '^',
             explain: '匹配输入字符串的开始位置；如果设置了正则表达式对象的多行属性,^也匹配“\\n”或“\\r”之后的位置。'
         },{
@@ -111,16 +120,16 @@ export default {
             explain: '匹配输入字符串的结尾位置'
         },{
           express: 'x|y',
-          explain: '	匹配x或y(两项中的一个)'
+          explain: '	匹配x或y(两项中的一个)' 
         }], 
-      count: 0,
       currentPage: 1,
-      pageSize:20,
+      pageSize:10,
   }
   },
-   created() {
-    this.handleCurrentChange();
-    // console.log("logManage的created");
+  computed:{
+    count(){
+      return this.tableData.length;
+    }
   },
   methods:{
      handleClick() {
@@ -137,7 +146,7 @@ export default {
           if (data.status === 10000) {
             this.exampleList = data.data;
           } else {
-            this.$message.error("请检查正则表达式是否正确输入！");
+            this.$message.error(data.msg);
           }
         }
       }catch(err){
@@ -171,10 +180,8 @@ export default {
         this.$message.error('密码错误请重试！');
       }
     },
-    handleCurrentChange(val) {
-      this.dataEnd = this.tableData.slice((this.currentPage - 1) * this.pageSize, this.currentPage * this.pageSize);
-      this.count = this.tableData.length;
-      this.currentPage = val;
+    handleCurrentChange(currentPage) {
+      this.currentPage = currentPage;
     },
   },
   }
@@ -223,7 +230,7 @@ export default {
   background-color: #e5edf8;
 
   .el-table {
-    height: 70vh;
+    height: 60vh;
     overflow: scroll;
     white-space: normal;
   }

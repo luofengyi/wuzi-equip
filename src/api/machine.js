@@ -126,6 +126,27 @@ export function getClassifyCatalogue() {
         method: 'get'
     });
 }
+
+// 查询相似度值配置
+export function getThresholdConfig() {
+    return request({
+        url: '/equipRule/getConfig',
+        method: 'get'
+    });
+}
+
+// 修改相似度阈值
+export function ThreUpdateConfig(params) {
+    return request({
+        url: '/equipRule/updateConfig',
+        method: 'post',
+        data: params,
+        headers: {
+            "Content-Type": "application/json"
+        }
+    });
+}
+
 //根据文件编码获取总表数据
 export function getTotalByFileNum(fileNum) {
     return request({

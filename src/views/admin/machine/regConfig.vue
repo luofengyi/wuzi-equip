@@ -115,8 +115,17 @@
         highlight-current-row @selection-change="selectChange">
         <el-table-column type="selection" max-width="50px" align="center"> </el-table-column>
         <el-table-column type="index" label="序号" width="80px" align="center"></el-table-column>
+        <el-table-column label="规则" min-width="30%" align="center" >
+          <template slot-scope="scope">
+            <el-tooltip effect="dark" placement="top">
+              <div v-html="scope.row.interpret" slot="content"></div>
+               <div>{{ scope.row.rule }}</div> 
+            </el-tooltip>
+          </template>
+        </el-table-column>
         <el-table-column v-for="(item, index) in tableColumns" :index="index" :key="index" :property="item.prop"
-          :label="item.label" :min-width="item.minWidth" align="center"></el-table-column>
+          :label="item.label" :min-width="item.minWidth" align="center" >
+        </el-table-column>
       </el-table>
       <div class="pagination">
         <el-pagination @size-change="handleSizeChange" @current-change="handleCurrentChange" :current-page="currentPage"
@@ -202,10 +211,10 @@ export default {
       password: "WUZI@nuclear2022",
       isAdmin: false,
       tableColumns: [{
-        label: '规则',
-        prop: 'rule',
-        minWidth: '30%',
-      }, {
+      //   label: '规则',
+      //   prop: 'rule',
+      //   minWidth: '30%',
+      // }, {
         label: '规则长度',
         prop: 'length',
         minWidth: '15%',
