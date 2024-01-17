@@ -35,7 +35,7 @@
                 <div class="flex_between cursor_pointer">
                     <span
                     :style="{ color: !scope.row.similar ? '#333333' : '' }"
-                    >{{ scope.row.similar  }}</span>
+                    >{{ scope.row.similar  }} %</span>
                     <i class="el-icon-edit" style="color: #1989fe"></i>
                 </div>
                 </div> 

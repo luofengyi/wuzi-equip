@@ -14,15 +14,12 @@
             <el-input  placeholder="请输入正则规则表达式" v-model="ruleValue" ></el-input>
              <el-button type="primary" @click="handleClick">示例查询</el-button>
           </el-form-item>
-           <el-form-item label="规则解析: ">
-              <span v-if="analysList">
-                {{ analysList }}
-              </span>
+           <el-form-item label="规则释义: ">
+            <el-input v-model="analysList" maxlength="200" :autosize="{ minRows: 1, maxRows: 2 }" type="textarea" style="width: 50%" />               
+                
             </el-form-item>
           <el-form-item label="规则示例: ">
-            <span  v-for="(example,index) in exampleList" :key="index">
-              {{ example }}
-            </span>
+            <el-input type="textarea" v-model="exampleList.join(',  ')" :autosize="{ minRows: 1, maxRows: 2 }" style="width: 50%" />  
           </el-form-item>
       </el-form>
     </div>
@@ -48,10 +45,8 @@
 import FileUpload from "vue-upload-component";
 import axios from "axios";
 import {
-  getRuleExp
-} from "@/api/machine";
-import { 
-  giveRuleAys  
+  getRuleExp,
+  giveRuleAys
 } from "@/api/machine";
 import { sysOptions } from '@/constant/machine';
 export default {
@@ -163,7 +158,7 @@ export default {
           if (data.status === 10000) {
             this.analysList = data.msg;
           } else {
-            this.$message.error("请检查正则表达式是否正确输入！");
+            this.$message.error(data.msg);
           }
         }
       } catch (err) {

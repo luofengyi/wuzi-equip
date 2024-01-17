@@ -173,7 +173,7 @@ export default {
         rule: [
           { required: true, message: '请选择正则规则', trigger: 'blur' },
         ],
-        ruleExample: [
+        example: [
           { required: false, message: '请选择规则示例（选填）', trigger: 'blur' },
         ],
           type: [
@@ -318,7 +318,7 @@ export default {
           for (let i = 0; i < data.data.length; i++) {
             list = list.concat(data.data[i]);
           }
-          // console.log("表格数据", list);
+          console.log("表格数据", list);
           this.tableData = list;
           this.selectionAll = list.map((item) => item.fileName);
           this.count = list.length;
@@ -405,9 +405,10 @@ export default {
             var params = {
             //  ...this.addForm,
               fac:this.addForm.fac,
-             rule:this.addForm.rule,
-               length:this.addForm.length,
-               type:Number(this.addForm.type),
+              rule:this.addForm.rule,
+              length:this.addForm.length,
+              type:Number(this.addForm.type),
+              example:this.addForm.example,
               state: 1,
             }
             const data = await addRule(params);
