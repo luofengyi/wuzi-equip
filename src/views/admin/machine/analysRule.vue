@@ -19,7 +19,7 @@
                 
             </el-form-item>
           <el-form-item label="规则示例: ">
-            <el-input type="textarea" v-model="exampleList.join(',  ')" :autosize="{ minRows: 1, maxRows: 2 }" style="width: 50%" />  
+            <el-input type="textarea" v-model="examples" :autosize="{ minRows: 1, maxRows: 2 }" style="width: 50%" />  
           </el-form-item>
       </el-form>
     </div>
@@ -58,6 +58,7 @@ export default {
       passwordVisible: true,
       ruleValue:"",
       exampleList:[],
+      examples:"",
       analysList:"",
       tableColumns: [
         {
@@ -140,6 +141,7 @@ export default {
           // console.log("data",data);
           if (data.status === 10000) {
             this.exampleList = data.data;
+            this.examples = this.exampleList.join(" , ");
           } else {
             this.$message.error(data.msg);
           }

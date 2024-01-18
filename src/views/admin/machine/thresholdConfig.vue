@@ -7,6 +7,10 @@
           <el-button type="primary" @click="confirmPassword">确 定</el-button>
         </span>
       </el-dialog>
+      <div class="box">
+      <div class="content">
+          模糊识别的相似度匹配阈值配置
+      </div>
       <!-- 文件表格 -->
       <div class="table-container">
         <el-table class="table" ref="table" :data="tableData"
@@ -68,6 +72,7 @@
         </div> -->
       </div>
     </div>
+   </div>
   </template>
     
   <script>
@@ -382,7 +387,14 @@
     border: 1px solid #cccccc;
     border-radius: 4px;
     background-color: #e5edf8;
-  
+    .content{
+        font-size: 22px; 
+        font-weight: bold; 
+        text-align: center; 
+        color: #65696d;
+        margin: 10px;
+        margin-right: 50px;
+    }
     .el-form-item {
       margin: 10px 20px 10px 10px;
     }
@@ -439,21 +451,15 @@
     }
   }
   
-  .table-container {
-    .el-table {
-      height: 85vh;
-      overflow: scroll;
-    }
-  
-    .pagination {
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      height: 40px;
-      margin-top: 0px;
-      background-color: #FFFFFF;
-    }
+.table-container {
+  height:700px;
+  padding: 10px;
+  border-radius: 4px;
+  background-color: #e5edf8;
+  .table {
+    border-radius: 4px;
   }
+}
   
   // 提示图标样式
   .el-icon-s-opportunity {
