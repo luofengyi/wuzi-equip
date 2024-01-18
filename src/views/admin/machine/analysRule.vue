@@ -14,15 +14,12 @@
             <el-input  placeholder="请输入正则规则表达式" v-model="ruleValue" ></el-input>
              <el-button type="primary" @click="handleClick">示例查询</el-button>
           </el-form-item>
-           <el-form-item label="规则解析: ">
-              <span v-if="analysList">
-                {{ analysList }}
-              </span>
+           <el-form-item label="规则释义: ">
+            <el-input v-model="analysList" maxlength="200" :autosize="{ minRows: 1, maxRows: 2 }" type="textarea" style="width: 50%" />               
+                
             </el-form-item>
           <el-form-item label="规则示例: ">
-            <span  v-for="(example,index) in exampleList" :key="index">
-              {{ example }}
-            </span>
+            <el-input type="textarea" v-model="exampleList.join(',  ')" :autosize="{ minRows: 1, maxRows: 2 }" style="width: 50%" />  
           </el-form-item>
       </el-form>
     </div>
