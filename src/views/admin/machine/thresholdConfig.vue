@@ -7,6 +7,9 @@
           <el-button type="primary" @click="confirmPassword">确 定</el-button>
         </span>
       </el-dialog>
+      <div style="font-size: 30px; font-weight: bold; text-align: center; color: #65696d;">
+          模糊识别的相似度匹配阈值配置
+      </div>
       <!-- 文件表格 -->
       <div class="table-container">
         <el-table class="table" ref="table" :data="tableData"
