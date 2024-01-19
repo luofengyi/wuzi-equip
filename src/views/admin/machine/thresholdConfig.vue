@@ -72,6 +72,18 @@
         </div> -->
       </div>
     </div>
+     <div class="box">
+      <div class="content">
+          以长度为10位的编码为例
+      </div>
+    <div class="table-container">
+        <el-table class="table" ref="table" :data="analysData"   style="width: 100%" >
+          <el-table-column v-for="(column, index) in tableColumns" :index="index" :key="index" :label="column.label"
+            :property="column.prop" :min-width="column.minWidth"  
+            align="center"></el-table-column>
+        </el-table>
+        </div>
+      </div>
    </div>
   </template>
     
@@ -110,6 +122,37 @@
         selectedRows: [],  //选中的需要改变规则状态的数据
         passwordVisible: true,
         dialogVisible: false,
+         tableColumns: [
+        {
+          label: '相似度',
+          prop: 'similarity',
+          minWidth: '20%',
+        }, {
+          label: '含义',
+          prop: 'explain',
+          minWidth: '80%',
+        },
+      ],
+      analysData:[
+      {
+        similarity:'90%',
+        explain:'编码写错一位，或者少写一位。'
+      },{
+        similarity:'90.91%',
+        explain:'编码多写一位。'
+      },{
+        similarity:'83.33%',
+        explain:'编码多写两位。'
+      },{
+        similarity:'80%',
+        explain:'编码写错两位，或者少写两位。'
+      },{
+        similarity:'76.92%',
+        explain:'编码多写三位。'
+      },{
+        similarity:'70%',
+        explain:'编码写错三位，或者少写三位。'
+      }],
       };
     },
     created() {
@@ -356,8 +399,8 @@
           message: h('div', { style: 'font-size:14px' }, [
             h('p', '[]: 字符种类，匹配方括号内的任意字符'),
             h('p', '{}: 字符数量，限定字符出现的次数'),
-            h('p', '(xy): 字符集，匹配与xy完全相等的字符串'),
-            h('p', '(ab|bc|cd): 字符集，匹配ab/bc/cd其中之一'),
+            h('p', '(xy): 字符集,匹配与xy完全相等的字符串'),
+            h('p', '(ab|bc|cd): 字符集,匹配ab/bc/cd其中之一'),
             h('p', '举例1: [A-Z]{5}[0-9]{3} 表示8位字符串'),
             h('p', '如: AAAAA000, CBDDE123'),
             h('p', '举例2: (22|25|30)[A-Z]{6} 表示8位字符串'),
@@ -434,7 +477,7 @@
     }
   }
   
-  .search-box {
+  .search-box{
     .sysSelection {
       width: 120px;
       margin-right: 10px;
