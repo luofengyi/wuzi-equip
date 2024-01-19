@@ -15,11 +15,11 @@
              <el-button type="primary" @click="handleClick">示例查询</el-button>
           </el-form-item>
            <el-form-item label="规则释义: ">
-            <el-input v-model="analysList" maxlength="200" :autosize="{ minRows: 1, maxRows: 2 }" type="textarea" style="width: 50%" />               
+            <el-input v-model="analysList" maxlength="200" :autosize="{ minRows: 1, maxRows: 2 }" type="textarea{ resize:none }" style="width: 80%" />               
                 
             </el-form-item>
           <el-form-item label="规则示例: ">
-            <el-input type="textarea" v-model="examples" :autosize="{ minRows: 1, maxRows: 2 }" style="width: 50%" />  
+            <el-input  v-model="examples" :autosize="{ minRows: 1, maxRows: 2 }" type="textarea{ resize:none }" style="width: 80%" />  
           </el-form-item>
       </el-form>
     </div>
