@@ -308,7 +308,6 @@ export default {
 }
 
 .table-container {
-  height: 80%;
   padding: 10px;
   border: 1px solid #cccccc;
   border-radius: 4px;
@@ -316,7 +315,7 @@ export default {
 
   .table {
     border-radius: 4px;
-    height: 550px;
+    height: 650px;
   }
 }
 /* 数据列表边距 */
