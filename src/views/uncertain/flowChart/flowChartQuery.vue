@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <div class="example-full">
     <!-- 选择工厂 -->
     <div class="box">
@@ -83,10 +83,10 @@
           min-width="100"
         ></el-table-column>
         <el-table-column align="center" label="操作" width="200">
-          <template slot-scope="scope">
+          <template #default="scope">
             <el-button
               type="primary"
-              size="mini"
+              size="small"
               @click="downloadOneFile(scope.row.filename)"
             >
               下载

@@ -1,44 +1,54 @@
-<template>
+﻿<template>
   <div>
     <!-- 表头 上传文件 -->
-    <div class="box">
-      <div tabindex="0" class="el-upload el-upload--text left-box" style="height: 30px">
-        <file-upload class="el-upload__input" ref="upload" :multiple="true" :drop="true" :add-index="addIndex"
-          v-model="files" :thread="3" :timeout="600 * 1000" :directory="directory" :postAction="postAction"
-          :custom-action="submitUpload" @input-file="inputFile">
-          <div :class="{
-            'el-upload-dragger': true,
-            'upload-box': true,
-            'is-dragover': $refs.upload && $refs.upload.dropActive,
-          }">
-            <i class="el-icon-upload" style="margin-top: 10px"></i>
-            <div class="el-upload__text">将文件拖到此处</div>
+    <div class="upload-toolbar">
+      <div class="upload-toolbar__drop">
+        <file-upload
+          ref="upload"
+          :input-id="name"
+          :multiple="true"
+          :drop="true"
+          :add-index="addIndex"
+          v-model="files"
+          :thread="3"
+          :timeout="600 * 1000"
+          :directory="directory"
+          :postAction="postAction"
+          :custom-action="submitUpload"
+          @input-file="inputFile"
+        >
+          <div
+            class="el-upload-dragger upload-box"
+            :class="{ 'is-dragover': $refs.upload && $refs.upload.dropActive }"
+          >
+            <el-icon class="upload-dragger-icon" :size="48"><UploadFilled /></el-icon>
+            <div class="el-upload__text">将文件拖到此处，或点击选择文件</div>
           </div>
         </file-upload>
       </div>
-      <div class="right-box">
-        <label class="el-button el-button--default" :for="name">
-          <span :for="name">选择文件</span>
+      <div class="upload-toolbar__actions">
+        <label :for="name" class="upload-file-label">
+          <el-button type="default">选择文件</el-button>
         </label>
-        <label class="el-button el-button--default" @click="onAddFolder">
-          <span>选择文件夹</span>
-        </label>
-        <label v-if="failFileNum === 0" class="el-button el-button--default" type="primary" round
-          :disabled="files.length == 0" @click.prevent="$refs.upload.active = true">
-          <span>解析所有</span>
-        </label>
-        <label class="el-button el-button--default" type="warning" round :disabled="files.length == 0"
-          @click.prevent="$refs.upload.active = false">
-          <span>取消所有</span>
-        </label>
-        <label class="el-button el-button--default" type="success" round :disabled="files.length == 0"
-          @click.prevent="removeSuccessFile()">
-          <span>移除成功文件</span>
-        </label>
-        <label class="el-button el-button--default" type="danger" round :disabled="files.length == 0"
-          @click.prevent="$refs.upload.clear()">
-          <span>移除所有</span>
-        </label>
+        <el-button @click="onAddFolder">选择文件夹</el-button>
+        <el-button
+          v-if="failFileNum === 0"
+          type="primary"
+          round
+          :disabled="files.length === 0"
+          @click.prevent="$refs.upload.active = true"
+        >
+          解析所有
+        </el-button>
+        <el-button type="warning" round :disabled="files.length === 0" @click.prevent="$refs.upload.active = false">
+          取消所有
+        </el-button>
+        <el-button type="success" round :disabled="files.length === 0" @click.prevent="removeSuccessFile()">
+          移除成功文件
+        </el-button>
+        <el-button type="danger" round :disabled="files.length === 0" @click.prevent="$refs.upload.clear()">
+          移除所有
+        </el-button>
       </div>
     </div>
 
@@ -62,19 +72,19 @@
         <el-table-column :formatter="fileName" label="文件名" min-width="10%" :show-overflow-tooltip="true"
           align="center"></el-table-column>
         <el-table-column :formatter="fileSize" label="文件大小" min-width="10%" align="center">
-          <template slot-scope="scope">
+          <template #default="scope">
             {{ (scope.row.size / 1024 / 1024).toFixed(2) }} MB
           </template>
         </el-table-column>
         <el-table-column label="上传进度" min-width="12%" align="center">
-          <template slot-scope="scope">
+          <template #default="scope">
             <el-progress color="#5fb878" :text-inside="true" :stroke-width="20"
               :percentage="Number(scope.row.progress)"></el-progress>
           </template>
         </el-table-column>
 
         <el-table-column label="当前状态" min-width="10%" align="center">
-          <template slot-scope="scope">
+          <template #default="scope">
             <span v-if="scope.row.response.status == 10000">解析成功</span>
             <span v-else-if="scope.row.response.status == 400 || scope.row.response.status == 10001">
               解析失败
@@ -95,12 +105,12 @@
         <el-table-column property="response.data.faultNum" label="失效编码数" min-width="10%" align="center"></el-table-column>
         <el-table-column :formatter="faultRate" label="疑似占比" min-width="10%" align="center"></el-table-column>
         <el-table-column label="操作" min-width="15%" align="center">
-          <template slot-scope="scope">
+          <template #default="scope">
             <el-button @click.prevent="
               scope.row.active
                 ? $refs.upload.update(scope.row, { error: 'cancel' })
                 : false
-              " type="warning" size="mini" v-if="scope.row.active">
+              " type="warning" size="small" v-if="scope.row.active">
               取消
             </el-button>
             <el-button @click.prevent="
@@ -110,17 +120,17 @@
                 progress: '0.00',
                 success: false,
               })
-              " type="primary" size="mini" v-else v-show="scope.row.response.success != true">
+              " type="primary" size="small" v-else v-show="scope.row.response.success != true">
               解析
             </el-button>
 
-            <el-button size="mini" v-show="scope.row.response.wordPath">
+            <el-button size="small" v-show="scope.row.response.wordPath">
               <a :href="scope.row.response.wordPath" target="_blank"> 下载 </a>
             </el-button>
-            <el-button @click.prevent="$refs.upload.remove(scope.row)" type="danger" size="mini">
+            <el-button @click.prevent="$refs.upload.remove(scope.row)" type="danger" size="small">
               移除
             </el-button>
-            <el-button @click="openInfoTable(scope.row.response.data.fileName)" type="success" size="mini"
+            <el-button @click="openInfoTable(scope.row.response.data.fileName)" type="success" size="small"
               v-show="scope.row.response.status === 10000">
               查看
             </el-button>
@@ -129,7 +139,7 @@
       </el-table>
     </div>
     <!-- 查看选中文件中的物资编码识别及信息表（表一） -->
-    <el-dialog title="物资编码识别及信息表" class="dialog" :visible.sync="dialog1Visible" width="64%">
+    <el-dialog title="物资编码识别及信息表" class="dialog" v-model="dialog1Visible" width="64%">
       <hr />
       <el-table id="table1" :data="tableData1" style="width: 100%">
         <el-table-column property="fac" label="电厂" min-width="10%"></el-table-column>
@@ -139,14 +149,13 @@
         <el-table-column property="state" label="识别状态分类" min-width="12%"></el-table-column>
       </el-table>
       <hr style="color:#cccccc" />
-      <div slot="footer" class="dialog-footer">
+      <template #footer><div class="dialog-footer">
         <el-button @click="dialog1Visible = false"> 取 消 </el-button>
         <el-button type="success" @click="downloadTable1()"> 下 载 </el-button>
-      </div>
-    </el-dialog>
+      </div></template></el-dialog>
 
     <!-- 查看选中文件中的物资编码识别结果统计表（表二） -->
-    <el-dialog title="物资编码识别结果统计表" class="dialog" :visible.sync="dialog2Visible" width="90%">
+    <el-dialog title="物资编码识别结果统计表" class="dialog" v-model="dialog2Visible" width="90%">
       <el-table id="table2" :data="tableData2" style="width: 100%">
         <el-table-column property="fac" label="电厂" min-width="10%"></el-table-column>
         <el-table-column property="file_name" label="文件名" min-width="10%"></el-table-column>
@@ -156,11 +165,10 @@
         <el-table-column property="fault_num" label="疑似编码数" min-width="10%"></el-table-column>
         <el-table-column property="fault_per" label="疑似占比" min-width="10%"></el-table-column>
       </el-table>
-      <div slot="footer" class="dialog-footer">
+      <template #footer><div class="dialog-footer">
         <el-button @click="dialog2Visible = false">取 消</el-button>
         <el-button type="success" @click="downloadTable2()"> 下 载 </el-button>
-      </div>
-    </el-dialog>
+      </div></template></el-dialog>
   </div>
 </template>
 
@@ -547,32 +555,12 @@ export default {
 <style lang="less" scoped>
 @import url("../../assets/css/main.less");
 
-.box {
-  display: flex;
-  flex-direction: row;
-  padding: 10px;
-  height: 15%;
-  margin-bottom: 10px;
-  border: 1px solid #cccccc;
-  border-radius: 4px;
-  background-color: #e5edf8;
-
-  .left-box {
-    .upload-box {
-      height: 120px;
-    }
-  }
-
-  .right-box {
-    flex: 1 0 0;
-    flex-direction: row;
-    margin: 40px 40px;
-    font-size: 14px;
-  }
+.upload-file-label {
+  display: inline-block;
+  cursor: pointer;
 }
 
 .table-container {
-  height: 80%;
   padding: 10px;
   border: 1px solid #cccccc;
   border-radius: 4px;

@@ -1,8 +1,8 @@
-<template>
+﻿<template>
   <div>
     <!-- 表头 上传文件 -->
     <div class="box">
-      <div tabindex="0" class="el-upload el-upload--text left-box" style="height: 30px">
+      <div tabindex="0" class="el-upload el-upload--text left-box">
         <file-upload class="el-upload__input" ref="upload" :multiple="true" :drop="true" :add-index="false"
           v-model="files" :thread="3" :timeout="600 * 1000" :directory="directory" :data="fileData"
           :postAction="postAction" :custom-action="submitUpload">
@@ -48,18 +48,18 @@
         <el-table-column :formatter="fileName" label="文件名" min-width="10%" :show-overflow-tooltip="true"
           align="center"></el-table-column>
         <el-table-column :formatter="fileSize" label="文件大小" min-width="10%" align="center">
-          <template slot-scope="scope">
+          <template #default="scope">
             {{ (scope.row.size / 1024 / 1024).toFixed(2) }} MB
           </template>
         </el-table-column>
         <el-table-column label="上传进度" min-width="12%" align="center">
-          <template slot-scope="scope">
+          <template #default="scope">
             <el-progress color="#5fb878" :text-inside="true" :stroke-width="20"
               :percentage="Number(scope.row.progress)"></el-progress>
           </template>
         </el-table-column>
         <el-table-column label="当前状态" min-width="10%" align="center">
-          <template slot-scope="scope">
+          <template #default="scope">
             <span v-if="scope.row.response.status == 10000">解析成功</span>
             <span v-else-if="scope.row.response.status == 400 || scope.row.response.status == 10001">
               解析失败
@@ -86,20 +86,20 @@
           align="center"></el-table-column>
 
         <el-table-column label="操作" min-width="15%" align="center">
-          <template slot-scope="scope">
-            <el-button v-if="scope.row.active" type="warning" size="mini"
+          <template #default="scope">
+            <el-button v-if="scope.row.active" type="warning" size="small"
               @click.prevent="handleSingleAnalys('cancel', scope.row)">取消</el-button>
-            <el-button v-else v-show="scope.row.response.success != true" type="primary" size="mini"
+            <el-button v-else v-show="scope.row.response.success != true" type="primary" size="small"
               @click.prevent="handleSingleAnalys('analys', scope.row)">解析</el-button>
-            <el-button size="mini" v-show="scope.row.response.wordPath">
+            <el-button size="small" v-show="scope.row.response.wordPath">
               <a :href="scope.row.response.wordPath" target="_blank"> 下载 </a>
             </el-button>
-            <el-button type="danger" size="mini" @click.prevent="$refs.upload.remove(scope.row)">移除</el-button>
+            <el-button type="danger" size="small" @click.prevent="$refs.upload.remove(scope.row)">移除</el-button>
           </template>
         </el-table-column>
       </el-table>
     </div>
-    <el-dialog class="dialog" :visible.sync="selectInfoVisible" width="30%" :show-close="false">
+    <el-dialog class="dialog" v-model="selectInfoVisible" width="30%" :show-close="false">
       <el-form ref="form" :model="formData" :rules="rules" label-position="right">
         <el-form-item label="是否需要工厂号" prop="isFactory">
           <el-radio-group v-model="formData.isFactory">
@@ -119,10 +119,10 @@
           </el-col>
         </el-form-item>
       </el-form>
-      <span slot="footer" class="dialog-footer">
+      <template #footer><span class="dialog-footer">
         <el-button @click="selectInfoVisible = false">取消</el-button>
         <el-button type="primary" @click="confirmAnalys">确定解析</el-button>
-      </span>
+      </span></template>
     </el-dialog>
   </div>
 </template>

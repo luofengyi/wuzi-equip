@@ -1,11 +1,11 @@
-<template>
+﻿<template>
   <div>
     <!-- 输入密码使用 -->
-    <el-dialog title="请输入使用密码" :visible.sync="passwordVisible" width="30%" center>
+    <el-dialog title="请输入使用密码" v-model="passwordVisible" width="30%" center>
       <el-input v-model="password" placeholder="请输入使用密码" show-password autofocus style="width:100%"></el-input>
-      <span slot="footer" class="dialog-footer">
+      <template #footer><span class="dialog-footer">
         <el-button type="primary" @click="confirmPassword">确 定</el-button>
-      </span>
+      </span></template>
     </el-dialog>
     <!-- 搜索框和按钮 -->
     <div class="box">
@@ -116,7 +116,7 @@
         <el-table-column type="selection" max-width="50px" align="center"> </el-table-column>
         <el-table-column type="index" label="序号" width="80px" align="center"></el-table-column>
         <el-table-column label="规则" min-width="30%" align="center" >
-          <template slot-scope="scope">
+          <template #default="scope">
             <el-tooltip effect="dark" placement="top">
               <div v-html="scope.row.interpret" slot="content"></div>
                <div>{{ scope.row.rule }}</div> 
@@ -147,7 +147,6 @@ import {
   restartSystem,
   regularConfig,
   deleteConfig,
-  addRules,
 } from "@/api/machine";
 import { sysOptions } from '@/constant/machine';
 export default {

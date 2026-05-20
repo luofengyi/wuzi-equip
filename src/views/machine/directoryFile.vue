@@ -1,10 +1,10 @@
-<template>
+﻿<template>
     <el-container>
      <el-header height="160px">
        <div>
         <!-- 表头 上传文件 -->
         <div class="box">
-          <div tabindex="0" class="el-upload el-upload--text left-box" style="height: 30px">
+          <div tabindex="0" class="el-upload el-upload--text left-box">
             <file-upload
               class="el-upload__input" 
               ref="upload"

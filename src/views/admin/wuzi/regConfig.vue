@@ -1,9 +1,9 @@
-<template>
+﻿<template>
   <div>
     <!-- 输入密码使用 -->
     <el-dialog
       title="请输入使用密码"
-      :visible.sync="passwordVisible"
+      v-model="passwordVisible"
       width="30%"
       center
     >
@@ -14,9 +14,9 @@
         autofocus
         style="width:100%"
       ></el-input>
-      <span slot="footer" class="dialog-footer">
+      <template #footer><span class="dialog-footer">
         <el-button type="primary" @click="confirmPassword">确 定</el-button>
-      </span>
+      </span></template>
     </el-dialog>
     <!-- 搜索框和按钮 -->
     <div class="box">

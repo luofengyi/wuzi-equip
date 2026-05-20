@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <div class="example-full">
     <!-- 选择工厂，填写系统码 -->
     <div class="box">
@@ -97,11 +97,11 @@
         ></el-table-column>
 
         <el-table-column align="center" label="操作" width="240">
-          <template slot-scope="scope">
+          <template #default="scope">
             <el-button
               @click="openDetailsTable(scope.row.details)"
               type="text"
-              size="mini"
+              size="small"
               v-show="scope.row.success"
             >
               查看编码详情
@@ -114,7 +114,7 @@
     <!-- 查看编码详情表 -->
     <el-dialog
       title="物资编码识别及信息表"
-      :visible.sync="dialog1Visible"
+      v-model="dialog1Visible"
       width="70%"
     >
       <el-table :data="detailsTableData" style="width: 100%">
@@ -143,10 +143,9 @@
           width="200"
         ></el-table-column>
       </el-table>
-      <div slot="footer" class="dialog-footer">
+      <template #footer><div class="dialog-footer">
         <el-button @click="dialog1Visible = false"> 取 消 </el-button>
-      </div>
-    </el-dialog>
+      </div></template></el-dialog>
   </div>
 </template>
 

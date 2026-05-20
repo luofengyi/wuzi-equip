@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <div>
     <!-- 搜索框和按钮 -->
     <div class="box">
@@ -40,7 +40,7 @@
     </div>
 
     <!-- 查看选中文件中的物资编码识别及信息表（表一） -->
-    <el-dialog class="dialog" title="物资编码识别及信息表" :visible.sync="dialog1Visible" width="90%">
+    <el-dialog class="dialog" title="物资编码识别及信息表" v-model="dialog1Visible" width="90%">
       <el-table id="table1" :data="tableData1" style="width: 100%">
         <el-table-column property="fac" label="电厂" min-width="5%"></el-table-column>
         <el-table-column property="file_name" label="文件名" min-width="10%"></el-table-column>
@@ -52,7 +52,7 @@
     </el-dialog>
 
     <!-- 查看选中文件中的物资编码识别结果统计表（表二） -->
-    <el-dialog class="dialog" title="物资编码识别结果统计表" :visible.sync="dialog2Visible" width="64%">
+    <el-dialog class="dialog" title="物资编码识别结果统计表" v-model="dialog2Visible" width="64%">
       <el-table id="table2" :data="tableData2" style="width: 100%">
         <el-table-column property="fac" label="电厂" min-width="10%"></el-table-column>
         <el-table-column property="file_name" label="文件名" min-width="20%"></el-table-column>
@@ -67,7 +67,7 @@
 </template>
 
 <script>
-import XLSX from "xlsx";
+import * as XLSX from "xlsx";
 import {
   getResAnalysis,
   getOneFileAnalysis,

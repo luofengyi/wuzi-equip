@@ -1,9 +1,9 @@
-<template>
+﻿<template>
   <div>
     <!--文件上传使用密码-->
     <el-dialog
       title="请输入使用密码"
-      :visible.sync="passwordVisible"
+      v-model="passwordVisible"
       width="30%"
       center
     >
@@ -13,9 +13,9 @@
         show-password
         autofocus
       ></el-input>
-      <span slot="footer" class="dialog-footer">
+      <template #footer><span class="dialog-footer">
         <el-button type="primary" @click="confirmPassword">确 定</el-button>
-      </span>
+      </span></template>
     </el-dialog>
     <!-- 表头 上传文件 -->
     <div class="box">
@@ -91,13 +91,13 @@
         <el-table-column :formatter="fileName" label="文件名" min-width="30%" align="center" show-overflow-tooltip></el-table-column>
         <el-table-column label="文件大小" min-width="10%" :formatter="fileSize" align="center"></el-table-column>
         <el-table-column label="上传进度" min-width="20%" align="center">
-          <template slot-scope="scope">
+          <template #default="scope">
             <el-progress color="#5fb878" :text-inside="true" :stroke-width="20"
               :percentage="Number(scope.row.progress)"></el-progress>
           </template>
         </el-table-column>
         <el-table-column label="当前状态" min-width="10%" align="center">
-          <template slot-scope="scope">
+          <template #default="scope">
             <span v-if="scope.row.response.success == true">解析成功</span>
             <span v-else-if="scope.row.response.success == false && scope.row.success">解析失败</span>
             <span v-else-if="scope.row.status == 10000">上传成功</span>
@@ -108,11 +108,11 @@
           </template>
         </el-table-column>
         <el-table-column label="操作" min-width="30%" align="center">
-          <template slot-scope="scope">
+          <template #default="scope">
             <el-button 
               v-if="scope.row.active"
               type="warning" 
-              size="mini" 
+              size="small" 
               @click.prevent="handleSingleUpload('cancel',scope.row)">
               取消</el-button>
             <el-button 
@@ -120,17 +120,17 @@
               v-show="scope.row.response.success != true" 
               :disabled=uploadDisable
               type="primary" 
-              size="mini"
+              size="small"
               @click.prevent="handleSingleUpload('upload',scope.row)">上传</el-button>
 
-            <el-button size="mini" v-show="scope.row.response.wordPath">
+            <el-button size="small" v-show="scope.row.response.wordPath">
               <a :href="scope.row.response.wordPath" target="_blank"> 下载 </a>
             </el-button>
-            <el-button type="danger" size="mini" :disabled=uploadDisable @click.prevent="$refs.upload.remove(scope.row)">移除</el-button>
+            <el-button type="danger" size="small" :disabled=uploadDisable @click.prevent="$refs.upload.remove(scope.row)">移除</el-button>
             <el-button 
               v-show="scope.row.response.success" 
               type="success" 
-              size="mini"
+              size="small"
               @click="openInfoTable(scope.row.response.fileName)"
             >查看</el-button>
           </template>

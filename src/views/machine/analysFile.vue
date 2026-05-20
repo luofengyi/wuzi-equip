@@ -1,34 +1,43 @@
-<template>
+﻿<template>
   <div>
     <!-- 表头 上传文件 -->
-    <div class="box">
-      <div class="el-upload el-upload--text left-box">
-        <file-upload class="el-upload__input" ref="upload" :multiple="true" :drop="true" :add-index="false"
-          v-model="files" :thread="3" :timeout="600 * 1000" :directory="directory" :postAction="postAction"
-          :custom-action="submitUpload">
-          <div :class="{
-            'el-upload-dragger': true,
-            'upload-box': true,
-            'is-dragover': $refs.upload && $refs.upload.dropActive,
-          }">
-            <i class="el-icon-upload" style="margin-top: 10px"></i>
-            <div class="el-upload__text">将文件拖到此处</div>
+    <div class="upload-toolbar">
+      <div class="upload-toolbar__drop">
+        <file-upload
+          ref="upload"
+          input-id="file"
+          :multiple="true"
+          :drop="true"
+          :add-index="false"
+          v-model="files"
+          :thread="3"
+          :timeout="600 * 1000"
+          :directory="directory"
+          :postAction="postAction"
+          :custom-action="submitUpload"
+        >
+          <div
+            class="el-upload-dragger upload-box"
+            :class="{ 'is-dragover': $refs.upload && $refs.upload.dropActive }"
+          >
+            <el-icon class="upload-dragger-icon" :size="48"><UploadFilled /></el-icon>
+            <div class="el-upload__text">将文件拖到此处，或点击选择文件</div>
           </div>
         </file-upload>
       </div>
-      <div class="right-box">
-        <el-select class="sysSelection" v-model="sysType" placeholder="电厂类型">
-          <el-option v-for="item in sysTypeOptions" :key="item.value" :label="item.label" :value="item.value"></el-option>
+      <div class="upload-toolbar__actions">
+        <el-select class="sys-selection" v-model="sysType" placeholder="电厂类型">
+          <el-option v-for="item in sysTypeOptions" :key="item.value" :label="item.label" :value="item.value" />
         </el-select>
-        <label class="el-button el-button--default" for="file">
-          <span for="file">选择文件</span>
+        <label for="file" class="upload-file-label">
+          <el-button type="default">选择文件</el-button>
         </label>
         <el-button @click="onAddFolder">选择文件夹</el-button>
-        <el-button :disabled="files.length == 0" @click.prevent="$refs.upload.active = true">解析所有</el-button>
-        <el-button :disabled="files.length == 0" @click.prevent="$refs.upload.active = false">取消所有</el-button>
-        <el-button :disabled="files.length == 0" @click.prevent="removeSuccessFile()">移除成功文件</el-button>
-        <el-button :disabled="files.length == 0" @click.prevent="$refs.upload.clear()">移除所有</el-button>
-        <el-button v-show="selectedFiles.length !== 0" @click="downloadAllResults()"> 下载识别结果 </el-button>
+        <el-button :disabled="files.length === 0" @click.prevent="$refs.upload.active = true">解析所有</el-button>
+        <el-button :disabled="files.length === 0" @click.prevent="$refs.upload.active = false">取消所有</el-button>
+        <el-button :disabled="files.length === 0" @click.prevent="removeSuccessFile()">移除成功文件</el-button>
+        <el-button :disabled="files.length === 0" @click.prevent="$refs.upload.clear()">移除所有</el-button>
+        <el-button v-show="selectedFiles.length !== 0" @click="downloadAllResults()">下载识别结果</el-button>
       </div>
     </div>
 
@@ -54,18 +63,18 @@
         <el-table-column :formatter="fileName" label="文件名" min-width="10%" :show-overflow-tooltip="true"
           align="center"></el-table-column>
         <el-table-column :formatter="fileSize" label="文件大小" min-width="10%" align="center">
-          <template slot-scope="scope">
+          <template #default="scope">
             {{ (scope.row.size / 1024 / 1024).toFixed(2) }} MB
           </template>
         </el-table-column>
         <el-table-column label="上传进度" min-width="10%" align="center">
-          <template slot-scope="scope">
+          <template #default="scope">
             <el-progress color="#5fb878" :text-inside="true" :stroke-width="20"
               :percentage="Number(scope.row.progress)"></el-progress>
           </template>
         </el-table-column>
         <el-table-column label="当前状态" min-width="10%" align="center">
-          <template slot-scope="scope">
+          <template #default="scope">
             <span v-if="scope.row.response.status == 10000">解析成功</span>
             <span v-else-if="scope.row.response.status == 400 || scope.row.response.status == 10001">解析失败</span>
             <span v-else-if="scope.row.progress == '100.00'">解析中...</span>
@@ -80,25 +89,25 @@
         <el-table-column prop="response.data.faultNum" label="疑似编码数" min-width="8%" align="center"></el-table-column>
         <el-table-column :formatter="faultRate" label="疑似占比" min-width="8%" align="center"></el-table-column>
         <el-table-column label="操作" min-width="15%" align="center">
-          <template slot-scope="scope">
-            <el-button v-if="scope.row.active" type="warning" size="mini"
+          <template #default="scope">
+            <el-button v-if="scope.row.active" type="warning" size="small"
               @click.prevent="handleSingleAnalys('cancel', scope.row)">取消</el-button>
-            <el-button v-else v-show="scope.row.response.success != true" type="primary" size="mini"
+            <el-button v-else v-show="scope.row.response.success != true" type="primary" size="small"
               @click.prevent="handleSingleAnalys('analys', scope.row)">解析</el-button>
-            <el-button size="mini" v-show="scope.row.response.wordPath">
+            <el-button size="small" v-show="scope.row.response.wordPath">
               <a :href="scope.row.response.wordPath" target="_blank"> 下载 </a>
             </el-button>
-            <el-button type="danger" size="mini" @click.prevent="$refs.upload.remove(scope.row)">移除</el-button>
-            <el-button v-show="scope.row.response.status === 10000" type="success" size="mini"
+            <el-button type="danger" size="small" @click.prevent="$refs.upload.remove(scope.row)">移除</el-button>
+            <el-button v-show="scope.row.response.status === 10000" type="success" size="small"
               @click="openInfoTable(scope.row.response.data.fileInfoId)">查看</el-button>
-            <el-button v-show="scope.row.response.status === 10000" type="info" size="mini"
+            <el-button v-show="scope.row.response.status === 10000" type="info" size="small"
               @click="downloadFile(scope.row.response.data.fileInfoId)">下载</el-button>
           </template>
         </el-table-column>
       </el-table>
     </div>
     <!-- 查看选中文件中的设备编码识别及信息表（表一） -->
-    <el-dialog title="设备编码识别及信息表" class="dialog" :visible.sync="dialog1Visible" width="64%">
+    <el-dialog title="设备编码识别及信息表" class="dialog" v-model="dialog1Visible" width="64%">
       <el-table :data="tableData1" style="width: 100%" @select="selectInfoChange">
         <el-table-column type="selection" min-width="5%" align="center"></el-table-column>
         <el-table-column :formatter="resultFac" label="电厂" min-width="10%" align="center"></el-table-column>
@@ -109,11 +118,10 @@
         <el-table-column prop="code" label="设备编码" min-width="10%" align="center"></el-table-column>
         <el-table-column prop="state" label="识别状态分类" min-width="12%" align="center"></el-table-column>
       </el-table>
-      <div slot="footer" class="dialog-footer">
+      <template #footer><div class="dialog-footer">
         <el-button @click="dialog1Visible = false"> 取 消 </el-button>
         <el-button type="success" @click="downloadSingleResult()"> 下 载 </el-button>
-      </div>
-    </el-dialog>
+      </div></template></el-dialog>
   </div>
 </template>
 
@@ -412,39 +420,8 @@ export default {
 <style lang="less" scoped>
 @import url('../../assets/css/main.less');
 
-.box {
-  display: flex;
-  flex-direction: row;
-  padding: 10px;
-  height: 15%;
-  margin-bottom: 10px;
-  border: 1px solid #cccccc;
-  border-radius: 4px;
-  background-color: #e5edf8;
-
-  .left-box {
-    .upload-box {
-      height: 120px;
-    }
-  }
-
-  .right-box {
-    flex: 1 0 0;
-    flex-direction: row;
-    margin: 40px 40px;
-    font-size: 14px;
-
-    .sysSelection {
-      width: 120px;
-      margin-right: 10px;
-
-      :hover {
-        color: #409EFF;
-        border-color: #c6e2ff;
-        background-color: #ecf5ff;
-      }
-    }
-  }
+.sys-selection {
+  width: 120px;
 }
 
 .table-container {

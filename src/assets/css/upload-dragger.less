@@ -1,0 +1,110 @@
+/* vue-upload-component 拖拽区（原 Element UI 2 样式，迁移后需全局补充） */
+
+.file-uploads {
+  position: relative;
+  display: inline-block;
+  vertical-align: top;
+  text-align: center;
+  overflow: visible;
+}
+
+.file-uploads label {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.file-uploads input {
+  position: fixed;
+  width: 1px;
+  height: 1px;
+  z-index: -1;
+  opacity: 0;
+  overflow: hidden;
+}
+
+.el-upload-dragger,
+.upload-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 360px;
+  min-width: 280px;
+  height: 120px;
+  padding: 16px;
+  background-color: #fff;
+  border: 1px dashed #d9d9d9;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: border-color 0.2s, background-color 0.2s;
+}
+
+.el-upload-dragger .el-upload__text,
+.upload-box .el-upload__text {
+  color: #606266;
+  font-size: 14px;
+  line-height: 1.5;
+  margin-top: 8px;
+}
+
+.el-upload-dragger .el-icon-upload,
+.upload-box .upload-dragger-icon {
+  font-size: 48px;
+  color: #c0c4cc;
+  line-height: 1;
+}
+
+.file-uploads:hover .el-upload-dragger,
+.file-uploads:hover .upload-box,
+.el-upload-dragger:hover,
+.upload-box:hover {
+  background-color: #f5f7fa;
+  border-color: #409eff;
+}
+
+.el-upload-dragger.is-dragover,
+.upload-box.is-dragover {
+  background-color: rgba(64, 158, 255, 0.06);
+  border-color: #409eff;
+}
+
+.upload-toolbar {
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
+  gap: 20px;
+  padding: 16px;
+  margin-bottom: 10px;
+  min-height: 152px;
+  border: 1px solid #cccccc;
+  border-radius: 4px;
+  background-color: #e5edf8;
+}
+
+.upload-toolbar__drop {
+  flex: 0 0 auto;
+}
+
+.upload-toolbar__actions {
+  flex: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  align-content: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.upload-file-label {
+  display: inline-block;
+  cursor: pointer;
+}

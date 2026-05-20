@@ -1,11 +1,8 @@
-<template>
+﻿<template>
   <!--标记-->
   <div class="box">
     <!-- 选择工厂 -->
-    <el-header
-      class="header"
-      height="40px"
-    >文件标记</el-header>
+    <p class="header">文件标记</p>
     <div>
       <el-radio-group
         v-model="hlflag"
@@ -58,7 +55,7 @@
     <el-dialog
       class="dialog"
       title="文件解析结果信息展示表"
-      :visible.sync="dialogVisible"
+      v-model="dialogVisible"
       width="90%"
       append-to-body 
     >
@@ -142,11 +139,11 @@
           min-width="30%"
           align="center"
         >
-        <template slot-scope="scope">
+        <template #default="scope">
             <!-- <el-button
                 v-if="scope.row.active"
                 type="warning"
-                size="mini"
+                size="small"
                 @click.prevent="handleSingleUpload('cancel',scope.row)"
               >
                 取消</el-button>
@@ -155,12 +152,12 @@
                 v-show="scope.row.response.success != true"
                 :disabled=uploadDisable
                 type="primary"
-                size="mini"
+                size="small"
                 @click.prevent="handleSingleUpload('upload',scope.row)"
               >上传</el-button>
 
               <el-button
-                size="mini"
+                size="small"
                 v-show="scope.row.response.wordPath"
               >
                 <a
@@ -170,19 +167,19 @@
               </el-button>
               <el-button
                 type="danger"
-                size="mini"
+                size="small"
                 :disabled=uploadDisable
                 @click.prevent="$refs.upload.remove(scope.row)"
               >移除</el-button> -->
             <el-button
               v-show="scope.row.isAnalys==='是'"
               type="primary"
-              size="mini"
+              size="small"
               @click="openInfoTable(scope)"
             >查看</el-button>
           <el-button
             type="success"
-            size="mini"
+            size="small"
             v-show="scope.row.isHighlighted==='是'"
             @click="downloadFile(scope)"
           > 下载 </el-button>

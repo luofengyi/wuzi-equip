@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <el-container class="manage-container">
     <el-header class="manage-header">
       <div class="header-title">物资编码识别</div>
@@ -15,71 +15,71 @@
           text-color="#ffffff"
           router
         >
-        <el-submenu index="1">
-          <template slot="title">
+        <el-sub-menu index="1">
+          <template #title>
             <i class="el-icon-s-custom"></i>
             <span style="font-size:15px">管理员</span>
           </template>
             <el-menu-item index="fileUploadMulti">
               <i class="el-icon-upload2"></i>
-              <span slot="title" style="font-size:14px">文件上传</span>
+              <span style="font-size:14px">文件上传</span>
             </el-menu-item>
             <el-menu-item index="analysMulti">
               <i class="el-icon-notebook-1"></i>
-              <span slot="title" style="font-size:14px">批量操作</span>
+              <span style="font-size:14px">批量操作</span>
             </el-menu-item>
             <el-menu-item index="regularConfig">
               <i class="el-icon-edit"></i>
-              <span slot="title" style="font-size:14px">正则规则配置</span>
+              <span style="font-size:14px">正则规则配置</span>
             </el-menu-item>
-        </el-submenu>
+        </el-sub-menu>
           <el-menu-item index="fileManage">
             <i class="el-icon-upload2"></i>
-            <span slot="title">文件解析</span>
+            <span>文件解析</span>
           </el-menu-item>
           <!-- <el-menu-item index="fileUpload">
             <i class="el-icon-upload"></i>
-            <span slot="title">文件上传</span>
+            <span>文件上传</span>
           </el-menu-item> -->
           <el-menu-item index="fileQuery">
             <i class="el-icon-search"></i>
-            <span slot="title">文件查询</span>
+            <span>文件查询</span>
           </el-menu-item>
           <el-menu-item index="dhpQuery">
             <i class="el-icon-search"></i>
-            <span slot="title">DHP信息查询</span>
+            <span>DHP信息查询</span>
           </el-menu-item>
           <el-menu-item index="totalResult">
             <i class="el-icon-notebook-2"></i>
-            <span slot="title">查看总表</span>
+            <span>查看总表</span>
           </el-menu-item>
           <el-menu-item index="logManage">
             <i class="el-icon-notebook-2"></i>
-            <span slot="title">日志管理</span>
+            <span>日志管理</span>
           </el-menu-item>
           <el-menu-item index="updateManage">
             <i class="el-icon-notebook-2"></i>
-            <span slot="title">文件管理</span>
+            <span>文件管理</span>
           </el-menu-item>
           <!-- <el-menu-item index="inputInquire">
             <i class="el-icon-notebook-2"></i>
-            <span slot="title">录入查询</span>
+            <span>录入查询</span>
           </el-menu-item>
           <el-menu-item index="inquires">
             <i class="el-icon-notebook-2"></i>
-            <span slot="title">录入查询(新)</span> 
+            <span>录入查询(新)</span> 
           </el-menu-item> -->
           <!-- <el-menu-item index="adminEntry">
             <i class="el-icon-notebook-2"></i>
-            <span slot="title">管理员录入</span>
+            <span>管理员录入</span>
           </el-menu-item>
           <el-menu-item index="flowChartEntry">
             <i class="el-icon-notebook-2"></i>
-            <span slot="title">流程图录入</span>
+            <span>流程图录入</span>
           </el-menu-item>
           <el-menu-item index="flowChartQuery">
             <i class="el-icon-notebook-2"></i>
-            <span slot="title">流程图查询</span>
+            <span>流程图查询</span>
           </el-menu-item> -->
         </el-menu>
       </el-aside>

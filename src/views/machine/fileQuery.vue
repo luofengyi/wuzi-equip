@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <div>
     <!-- 搜索框和按钮 -->
     <div class="box">
@@ -40,7 +40,7 @@
     </div>
 
     <!-- 查看选中文件中的设备编码识别及信息表（表一） -->
-    <el-dialog class="dialog" title="设备编码识别及信息表" :visible.sync="dialog1Visible" width="90%">
+    <el-dialog class="dialog" title="设备编码识别及信息表" v-model="dialog1Visible" width="90%">
       <el-table :data="tableData1" style="width: 100%">
         <el-table-column v-for="(column, index) in infoTableColumns" :index="index" :key="index" :label="column.label"
           :property="column.prop" :min-width="column.minWidth" align="center"></el-table-column>
@@ -48,7 +48,7 @@
     </el-dialog>
 
     <!-- 查看选中文件中的设备编码识别结果统计表（表二） -->
-    <el-dialog class="dialog" title="设备编码识别结果统计表" :visible.sync="dialog2Visible" width="90%">
+    <el-dialog class="dialog" title="设备编码识别结果统计表" v-model="dialog2Visible" width="90%">
       <el-table :data="tableData2" style="width: 100%">
         <el-table-column v-for="(column, index) in resultTableColumns" :index="index" :key="index" :label="column.label"
           :property="column.prop" :min-width="column.minWidth" :show-overflow-tooltip="true" :formatter="handleFormatter"
@@ -60,7 +60,7 @@
 
 <script>
 import { download } from "@/utils/download";
-import XLSX from "xlsx";
+import * as XLSX from "xlsx";
 import axios from 'axios';
 import {
   getResAnalysis,

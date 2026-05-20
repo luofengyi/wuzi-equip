@@ -1,63 +1,59 @@
-<template>
-    <el-container class="all-container">
-        <el-header class="manage-header">
-          <div class="drawer" @click="handleToggleSidebar">
-            <i class="el-icon-s-grid" v-if="sidebar.opened"></i>
-            <i class="el-icon-menu" v-else></i>
-          </div>
-            <div class="header-title">物资-设备编码</div>
-        </el-header>
-        <el-container class="manage-container"> 
-            <Sidebar />
-            <el-main class="manage-main">
-                <el-page-header 
-                    @class="page-title"
-                    @back="$router.go(-1)" 
-                    :content="headContent"
-                > </el-page-header>
-                <keep-alive>
-                    <router-view v-if="$route.meta.keepAlive"></router-view>
-                </keep-alive>
-                <router-view v-if="!$route.meta.keepAlive"></router-view>
-            </el-main>
-        </el-container>
+﻿<template>
+  <el-container class="all-container">
+    <el-header class="manage-header">
+      <div class="drawer" @click="handleToggleSidebar">
+        <el-icon v-if="sidebar.opened"><Grid /></el-icon>
+        <el-icon v-else><Menu /></el-icon>
+      </div>
+      <div class="header-title">物资-设备编码</div>
+    </el-header>
+    <el-container class="manage-container">
+      <el-aside :width="sidebar.opened ? '210px' : '80px'" class="manage-aside">
+        <Sidebar />
+      </el-aside>
+      <el-main class="manage-main">
+        <el-page-header @back="router.back()" :content="headContent" />
+        <router-view v-slot="{ Component, route: r }">
+          <template v-if="Component">
+            <keep-alive v-if="r.meta.keepAlive">
+              <component :is="Component" :key="r.path" />
+            </keep-alive>
+            <component v-else :is="Component" :key="r.path" />
+          </template>
+        </router-view>
+      </el-main>
     </el-container>
+  </el-container>
 </template>
 
-<script>
-import {mapGetters} from 'vuex';
-import Navbar from './Head'
-import Sidebar from './Sidebar'
-const SystemDict = {
-  'wuzi':'物资编码',
-  'machine':'设备编码'
+<script setup lang="ts">
+import { computed, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import { Grid, Menu } from '@element-plus/icons-vue'
+import { storeToRefs } from 'pinia'
+import { useAppStore } from '@/stores/app'
+import Sidebar from './Sidebar/index.vue'
+
+const SystemDict: Record<string, string> = {
+  wuzi: '物资编码',
+  machine: '设备编码',
 }
-export default{
-    name:'Layout',
-    components: {
-        Navbar,
-        Sidebar,
-        // FileUpload,
-    },
-    data() {
-        return {
-          headContent:''
-        }
-    },
-    computed:{
-      ...mapGetters([
-        'sidebar'
-      ]),
-    },
-    updated() {
-      let sys = this.$router.currentRoute.path.split('/')[1];
-      this.headContent = SystemDict[sys] +'-'+ this.$router.currentRoute.meta.title;
-    },
-    methods: {
-      handleToggleSidebar() {
-        this.$store.dispatch('app/toggleSideBar');
-      },
-    },
+
+const appStore = useAppStore()
+const { sidebar } = storeToRefs(appStore)
+const route = useRoute()
+const router = useRouter()
+
+const headContent = computed(() => {
+  const sys = route.path.split('/')[1]
+  const title = (route.meta.title as string) || ''
+  return `${SystemDict[sys] || ''}-${title}`
+})
+
+watch(() => route.path, () => {}, { immediate: true })
+
+function handleToggleSidebar() {
+  appStore.toggleSideBar()
 }
 </script>
 
@@ -65,7 +61,6 @@ export default{
 .all-container {
   height: 100vh;
   width: 100vw;
-  
 }
 .manage-header {
   display: flex;
@@ -74,53 +69,43 @@ export default{
   color: white;
   .header-title {
     font-size: 22px;
-    // 左侧无图标时
-    // margin-left: 30px;
     margin-left: 10px;
     font-weight: bolder;
   }
-  .drawer{
+  .drawer {
     cursor: pointer;
     margin-left: 2px;
     font-size: 25px;
+    color: #fff;
   }
 }
 .manage-container {
-  height: calc(100vh-60px);
-  overflow-y:hidden;
-  .manage-main{
-    width:calc(100vw-210px);
-    padding: 15px;
-    overflow-x:hidden;
-    background-color: #f6f6f6;
-  }
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
 }
-
-//公共样式
-.el-page-header__content {
+.manage-aside {
+  background: rgb(38, 56, 77);
+  overflow: auto;
+}
+.manage-main {
+  flex: 1;
+  min-width: 0;
+  padding: 15px;
+  overflow: auto;
+  background-color: #f6f6f6;
+}
+:deep(.el-page-header__content),
+:deep(.el-page-header__title) {
   font-size: 15px;
   color: #ffffff;
 }
-.el-page-header__title {
-  font-size: 15px;
-  font-weight: 500;
-  color: #ffffff;
-}
-.el-icon-back:before {
-  margin-left: 10px;
-}
-.el-page-header__left::after {
-  width: 2px;
-  height: 20px;
-  right: -20px;
-  margin-right: 1px;
-  background-color: #ffffff;
-}
-.el-page-header {
+:deep(.el-page-header) {
   background-color: #728fb7;
   height: 40px;
   display: flex;
   align-items: center;
   color: #ffffff;
+  margin-bottom: 12px;
 }
 </style>

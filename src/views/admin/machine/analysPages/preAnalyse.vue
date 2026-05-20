@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <div>
     <!--预解析-->
     <div class="box">
@@ -97,11 +97,11 @@
             min-width="30%"
             align="center"
           >
-            <!-- <template slot-scope="scope">
+            <!-- <template #default="scope">
               <el-button
                 v-if="scope.row.active"
                 type="warning"
-                size="mini"
+                size="small"
                 @click.prevent="handleSingleUpload('cancel',scope.row)"
               >
                 取消</el-button>
@@ -110,12 +110,12 @@
                 v-show="scope.row.response.success != true"
                 :disabled=uploadDisable
                 type="primary"
-                size="mini"
+                size="small"
                 @click.prevent="handleSingleUpload('upload',scope.row)"
               >上传</el-button>
 
               <el-button
-                size="mini"
+                size="small"
                 v-show="scope.row.response.wordPath"
               >
                 <a
@@ -125,14 +125,14 @@
               </el-button>
               <el-button
                 type="danger"
-                size="mini"
+                size="small"
                 :disabled=uploadDisable
                 @click.prevent="$refs.upload.remove(scope.row)"
               >移除</el-button>
               <el-button
                 v-show="scope.row.response.success"
                 type="success"
-                size="mini"
+                size="small"
                 @click="openInfoTable(scope.row.response.fileName)"
               >查看</el-button>
             </template> -->

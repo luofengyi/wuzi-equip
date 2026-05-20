@@ -1,158 +1,100 @@
-<template>
-  <div>
-    <!-- 表头 上传文件 -->
-    <el-dialog
-      title="请输入使用密码"
-      :visible.sync="passwordVisible"
-      width="30%"
-      center
-    >
+﻿<template>
+  <div class="analys-step-page">
+    <el-dialog title="请输入使用密码" v-model="passwordVisible" width="30%" center>
       <el-input
         v-model="password"
         placeholder="请输入使用密码"
         show-password
         autofocus
-      ></el-input>
-      <span
-        slot="footer"
-        class="dialog-footer"
-      >
-        <el-button
-          type="primary"
-          @click="confirmPassword"
-        >确 定</el-button>
-      </span>
+      />
+      <template #footer>
+        <span class="dialog-footer">
+          <el-button type="primary" @click="confirmPassword">确 定</el-button>
+        </span>
+      </template>
     </el-dialog>
-    <!--预解析-->
-    <!--解析-->
-    <!--标记-->
-    <div>
-      <el-carousel
-        trigger="click"
-        height="800px"
-        :autoplay="false"
-        :loop="false"
-        @change="changeItem"
-      >
-      <el-carousel-item v-for="item in 3" :key="item">
-          <preAnalyse ref="pre" v-if="item===1"/>
-          <Analysing ref="analyse" v-if="item===2"/>
-          <Marked ref="mark" v-if="item===3"/>
 
-        </el-carousel-item>
-      </el-carousel>
+    <div class="step-nav">
+      <el-button :type="step === 0 ? 'primary' : 'default'" @click="goStep(0)">预解析</el-button>
+      <el-button :type="step === 1 ? 'primary' : 'default'" @click="goStep(1)">解析</el-button>
+      <el-button :type="step === 2 ? 'primary' : 'default'" @click="goStep(2)">文件标记</el-button>
     </div>
+
+    <preAnalyse v-if="step === 0" ref="preRef" />
+    <Analysing v-else-if="step === 1" ref="analyseRef" />
+    <Marked v-else-if="step === 2" ref="markRef" />
   </div>
 </template>
 
 <script>
-import FileUpload from "vue-upload-component";
-import preAnalyse from "./analysPages/preAnalyse";
-import Analysing from "./analysPages/Analysing.vue";
-import Marked from "./analysPages/Marked.vue";
-import {
-  queryPreProcess,
-  queryAnaProcess,
-  queryHighlightProcess,
-  excuteAnaProcess,
-  excutePreProcess,
-  excuteHighlightProcess,
-  reqAnalyseFiles
-} from "@/api/machine";
+import preAnalyse from './analysPages/preAnalyse.vue'
+import Analysing from './analysPages/Analysing.vue'
+import Marked from './analysPages/Marked.vue'
+
 export default {
-  components: { FileUpload, preAnalyse, Analysing, Marked },
+  name: 'MachineAnalysStep',
+  components: { preAnalyse, Analysing, Marked },
   data() {
     return {
-      activeName: 0,
-      prePercent: 0,
-      ispreAnalyse: true,
-      isAnalysing: false,
-      isMarked: false,
-      // anaUse: false,
+      step: 0,
       passwordVisible: true,
-      password: "WUZI@nuclear2022",
+      password: 'WUZI@nuclear2022',
       uploadDisable: false,
-      AnalysPages: [],
-      PageStatus: 0,
-    };
-  },
-  computed: {
-    // 计算上传成功数
-  },
-  watch:{
-    $route(newVal){
-      if (newVal.fullPath==="/machine/analysStep") {
-        this.$refs['pre'][0].handlePreAnalys(); 
-      }
     }
   },
-  methods: {
-    // 使用密码校验
-    confirmPassword() {
-      if (this.password === "WUZI@nuclear2022") {
-        this.passwordVisible = false;
-        this.uploadDisable = false;
-        this.$message.success("授权成功请使用！");
-      } else {
-        this.$message.error("密码错误请重试！");
-      }
-    },
-    changeItem(e) {
-      // console.log(e)
-      if (e === 0) {
-        this.$refs['pre'][0].handlePreAnalys();
-      }
-      if (e === 1) {
-        this.$refs['analyse'][0].handlePreAnalys();
-      }
-      if (e === 2) {
-        this.$refs['mark'][0].handlePreAnalys();
+  watch: {
+    $route(newVal) {
+      if (newVal.fullPath === '/machine/analysStep') {
+        this.refreshStep(this.step)
       }
     },
   },
-};
+  mounted() {
+    this.$nextTick(() => this.refreshStep(0))
+  },
+  methods: {
+    goStep(index) {
+      this.step = index
+      this.$nextTick(() => this.refreshStep(index))
+    },
+    confirmPassword() {
+      if (this.password === 'WUZI@nuclear2022') {
+        this.passwordVisible = false
+        this.uploadDisable = false
+        this.$message.success('授权成功请使用！')
+      } else {
+        this.$message.error('密码错误请重试！')
+      }
+    },
+    refreshStep(index) {
+      const refMap = ['preRef', 'analyseRef', 'markRef']
+      const ref = this.$refs[refMap[index]]
+      const comp = Array.isArray(ref) ? ref[0] : ref
+      comp?.handlePreAnalys?.()
+    },
+  },
+}
 </script>
 
 <style lang="less" scoped>
-.box {
-  position: relative;
-  padding: 10px;
-  margin-top: 10px;
-  margin-bottom: 15px;
-  border: 1px solid #cccccc;
-  border-radius: 4px;
-  background-color: #e5edf8;
-  .header {
-    align-content: center;
-  }
-  .select-box {
-    padding: 10px;
-    border: 1px solid #cccccc;
-    border-radius: 4px;
-    margin-bottom: 20px;
-  }
-  .progress-box {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 10px;
-  }
+.analys-step-page {
+  min-height: 400px;
 }
 
-.footer {
-  position: fixed;
-  right: 30px;
-  bottom: 20px;
+.step-nav {
+  margin-bottom: 16px;
+  display: flex;
+  gap: 12px;
 }
-/* 表格单元格文本居中 */
+
 .btn_disabled {
   color: #fff;
   background-color: #a0cfff;
   border-color: #a0cfff;
 }
+
 .btn_disabled:hover {
   cursor: not-allowed;
   background-image: none;
 }
-
 </style>

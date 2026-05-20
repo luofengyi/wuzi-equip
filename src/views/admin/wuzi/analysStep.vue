@@ -1,9 +1,9 @@
-<template>
+﻿<template>
   <div>
     <!-- 表头 上传文件 -->
     <el-dialog
       title="请输入使用密码"
-      :visible.sync="passwordVisible"
+      v-model="passwordVisible"
       width="30%"
       center
     >
@@ -13,9 +13,9 @@
         show-password
         autofocus
       ></el-input>
-      <span slot="footer" class="dialog-footer">
+      <template #footer><span class="dialog-footer">
         <el-button type="primary" @click="confirmPassword">确 定</el-button>
-      </span>
+      </span></template>
     </el-dialog>
     <!--预解析-->
     <div class="box">

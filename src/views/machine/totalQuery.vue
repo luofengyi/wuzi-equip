@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <div>
     <!-- 搜索框和按钮 -->
     <div class="box">

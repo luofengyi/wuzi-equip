@@ -1,92 +1,60 @@
-<template>
+﻿<template>
   <div class="sidebar">
     <el-menu
       class="el-menu-vertical-demo"
       background-color="#26384d"
       text-color="#ffffff"
       :default-active="defaultActive"
-      :unique-opened="false"
       :collapse="isCollapse"
       router
     >
-    <!-- <div class="el-submenu__title drawer-bg" @click="handleToggleSidebar">
-      <i class="el-icon-s-grid" v-if="sidebar.opened"></i>
-      <i class="el-icon-menu" v-else></i>
-    </div> -->
-    <el-submenu
-      v-for="items in allSubMenus"
-      :index="items.path"
-      :key="items.path"
-    >
-      <template slot="title">
-        <i class="el-icon-s-custom"></i>
-        <span style="font-size:15px">{{items.meta.title}}</span>
-      </template>
+      <el-sub-menu
+        v-for="items in allSubMenus"
+        :index="items.path"
+        :key="items.path"
+      >
+        <template #title>
+          <el-icon><User /></el-icon>
+          <span style="font-size: 15px">{{ items.meta?.title }}</span>
+        </template>
         <el-menu-item
           v-for="item in items.children"
           :index="item.path"
-          :key="item.path" 
+          :key="item.path"
           :route="item.path"
-          @click="handleClick(item)"
         >
-        <i :class="item.meta.icon || 'el-icon-s-custom'"></i>
-          <span slot="title" style="font-size:14px">{{item.meta.title}}</span>
+          <el-icon><Tools v-if="item.meta?.icon" /><User v-else /></el-icon>
+          <span style="font-size: 14px">{{ item.meta?.title }}</span>
         </el-menu-item>
-    </el-submenu>
+      </el-sub-menu>
     </el-menu>
   </div>
 </template>
-<script>
-import { WuziRoutes, MachineRoutes } from '@/router';
-import {mapGetters} from 'vuex';
-export default {
-  name:'Sidebar',
-  data() {
-    return {
 
-    }
-  },
-  computed: {
-    ...mapGetters([
-      'sidebar'
-    ]),
-    isCollapse(){
-      return !this.sidebar.opened;
-    },
-    defaultActive: function () {
-      return this.$route.path;
-    },
-    allSubMenus: function () {
-      return [WuziRoutes,MachineRoutes];
-    },
-  },
-  mounted() {},
-  methods: {
-    handleClick(item){
-      // console.log("//",item);
-    },
-    handleToggleSidebar() {
-      this.$store.dispatch('app/toggleSideBar');
-    },
-  },
-}
+<script setup lang="ts">
+import { computed } from 'vue'
+import { useRoute } from 'vue-router'
+import { User, Tools } from '@element-plus/icons-vue'
+import { storeToRefs } from 'pinia'
+import { useAppStore } from '@/stores/app'
+import { wuziMenu, machineMenu } from '@/router/menu'
+
+const appStore = useAppStore()
+const { sidebar } = storeToRefs(appStore)
+const route = useRoute()
+
+const isCollapse = computed(() => !sidebar.value.opened)
+const defaultActive = computed(() => route.path)
+const allSubMenus = [wuziMenu, machineMenu]
 </script>
 
 <style lang="less" scoped>
 .sidebar {
-  max-width: 210px;
+  height: 100%;
   background-color: rgb(38, 56, 77);
 }
 .el-menu-vertical-demo:not(.el-menu--collapse) {
-    width: 210px;
-    height: 100%;
-    overflow:auto;
-}
-.drawer-bg {
-  text-align: center;
-  i {
-    color:#909399;
-    font-size: 18px;
-  }
+  width: 210px;
+  border-right: none;
 }
 </style>

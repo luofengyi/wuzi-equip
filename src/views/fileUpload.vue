@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <div class="example-full">
     <iframe :src="uploadUrl" width="100%" height="100%" seamless>
       <p>
